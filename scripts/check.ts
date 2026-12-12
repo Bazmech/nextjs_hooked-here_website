@@ -1,8 +1,25 @@
 import assert from "node:assert/strict";
+import { registerHooks } from "node:module";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { neon } from "@neondatabase/serverless";
+import { drizzle } from "drizzle-orm/neon-http";
 import sharp from "sharp";
+import { catchLogs } from "../db/schema.ts";
 import { getBranchKey, sanitizeSegment } from "../lib/branch.ts";
 import { prepareCatchImage } from "../lib/images.ts";
 import { MAX_EDGE } from "../lib/limits.ts";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+registerHooks({
+  resolve(specifier, context, nextResolve) {
+    if (specifier.startsWith("@/")) {
+      const file = resolve(root, `${specifier.slice(2)}.ts`);
+      return nextResolve(pathToFileURL(file).href, context);
+    }
+    return nextResolve(specifier, context);
+  },
+});
 
 const saved = {
   VERCEL_ENV: process.env.VERCEL_ENV,
@@ -61,4 +78,17 @@ assert.equal(kept.height, 600);
 
 await assert.rejects(() => prepareCatchImage(Buffer.from("not a photograph")));
 
-console.log("branch keys and image resize ok");
+const { logListStats } = await import("../lib/log-list.ts");
+const listing = drizzle(neon("postgres://user:pass@localhost/db"))
+  .select({ id: catchLogs.id, ...logListStats("preview/example") })
+  .from(catchLogs)
+  .toSQL().sql;
+assert.equal(listing.includes(`"catches"."log_id" = "catch_logs"."id"`), true);
+assert.equal(listing.includes(`log_id = "id"`), false);
+assert.equal(
+  listing.includes(`order by "catches"."created_at" asc, "catches"."id" asc limit 1`),
+  true,
+);
+assert.equal(listing.split(`"catches"."log_id" = "catch_logs"."id"`).length - 1, 3);
+
+console.log("branch keys, image resize, and listing cover ok");

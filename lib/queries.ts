@@ -4,17 +4,10 @@ import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { catches, catchLogs } from "@/db/schema";
 import { getBranchKey } from "@/lib/branch";
 import { withDb } from "@/lib/db";
+import { logListStats } from "@/lib/log-list";
 import type { LogCard } from "@/lib/types";
 
 const PAGE_SIZE = 10;
-
-function stats(branchKey: string) {
-  return {
-    catchCount: sql<number>`(select count(*)::int from catches where log_id = ${catchLogs.id} and branch_key = ${branchKey})`,
-    pinnedCount: sql<number>`(select count(*)::int from catches where log_id = ${catchLogs.id} and branch_key = ${branchKey} and latitude is not null and longitude is not null)`,
-    coverId: sql<string | null>`(select id from catches where log_id = ${catchLogs.id} and branch_key = ${branchKey} order by created_at asc limit 1)`,
-  };
-}
 
 function toCard(row: {
   id: string;
@@ -57,7 +50,7 @@ export async function listPublicLogs(page: number) {
         visibility: catchLogs.visibility,
         ownerLabel: catchLogs.ownerLabel,
         updatedAt: catchLogs.updatedAt,
-        ...stats(branchKey),
+        ...logListStats(branchKey),
       })
       .from(catchLogs)
       .where(where)
@@ -85,7 +78,7 @@ export async function listOwnerLogs(ownerId: string) {
         visibility: catchLogs.visibility,
         ownerLabel: catchLogs.ownerLabel,
         updatedAt: catchLogs.updatedAt,
-        ...stats(branchKey),
+        ...logListStats(branchKey),
       })
       .from(catchLogs)
       .where(and(eq(catchLogs.branchKey, branchKey), eq(catchLogs.ownerId, ownerId)))
@@ -125,7 +118,7 @@ export async function listCatches(logId: string) {
       .select()
       .from(catches)
       .where(and(eq(catches.logId, logId), eq(catches.branchKey, branchKey)))
-      .orderBy(asc(catches.createdAt));
+      .orderBy(asc(catches.createdAt), asc(catches.id));
   });
 }
 
