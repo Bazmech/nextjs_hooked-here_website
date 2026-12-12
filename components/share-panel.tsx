@@ -16,7 +16,12 @@ export function SharePanel({ url, logId }: { url: string; logId: string }) {
       </div>
       <form action={rotateShare}>
         <input type="hidden" name="logId" value={logId} />
-        <ConfirmButton tone="quiet" confirm="Rotate now">
+        <ConfirmButton
+          tone="quiet"
+          title="Rotate the share link?"
+          message="The current address will stop working."
+          confirm="Rotate now"
+        >
           Rotate link
         </ConfirmButton>
       </form>

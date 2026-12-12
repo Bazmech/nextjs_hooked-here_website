@@ -430,6 +430,27 @@ a { color: inherit; }
   font-size: 0.92rem;
 }
 .danger-zone { margin-top: 2rem; border-color: color-mix(in srgb, var(--danger) 40%, var(--line)); }
+.confirm-dialog {
+  width: min(26rem, calc(100vw - 2rem));
+  margin: auto;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 1.25rem 1.3rem 1.4rem;
+  background: var(--paper-2);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+.confirm-dialog::backdrop {
+  background: color-mix(in srgb, var(--ink) 46%, transparent);
+}
+.confirm-dialog h2 {
+  margin: 0;
+  font-size: 1.7rem;
+  line-height: 1.2;
+  overflow-wrap: break-word;
+}
+.confirm-dialog p { margin: 0.55rem 0 0; color: var(--muted); }
+.confirm-actions { margin-top: 1.15rem; justify-content: flex-end; }
 .split { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 .stack { display: grid; gap: 1rem; }
 .auth-frame { max-width: 28rem; margin: 2rem auto; }
