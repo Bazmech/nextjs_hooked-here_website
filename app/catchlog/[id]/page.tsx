@@ -30,9 +30,10 @@ function viewsFor(rows: Awaited<ReturnType<typeof listCatches>>): CatchView[] {
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { id } = await params;
-  if (!isUuid(id) || !databaseConfigured()) return { title: "Catch log" };
+  if (!isUuid(id)) return { title: "Page not found" };
+  if (!databaseConfigured()) return { title: "Catch log" };
   const log = await getLog(id);
-  if (!log || log.visibility !== "public") return { title: "Catch log" };
+  if (!log || log.visibility !== "public") return { title: "Page not found" };
   const photos = await listCatches(id);
   return {
     title: log.name,

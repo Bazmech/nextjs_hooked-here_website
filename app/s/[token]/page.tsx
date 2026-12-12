@@ -14,11 +14,14 @@ type Params = { params: Promise<{ token: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { token } = await params;
-  if (!isShareToken(token) || !databaseConfigured()) {
+  if (!isShareToken(token)) {
+    return { title: "Page not found", robots: { index: false, follow: false } };
+  }
+  if (!databaseConfigured()) {
     return { title: "Shared log", robots: { index: false, follow: false } };
   }
   const log = await getLogByShareToken(token);
-  if (!log) return { title: "Shared log", robots: { index: false, follow: false } };
+  if (!log) return { title: "Page not found", robots: { index: false, follow: false } };
   const photos = await listCatches(log.id);
   const cover = photos[0];
   return {

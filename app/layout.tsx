@@ -4,9 +4,11 @@ import { Fraunces, Outfit } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import Script from "next/script";
 import { Providers } from "@/components/providers";
+import { ThemeBoot } from "@/components/theme-boot";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { siteUrl } from "@/lib/site";
+import { themeBoot } from "@/lib/theme-boot";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -20,8 +22,6 @@ const outfit = Outfit({
   display: "swap",
   variable: "--font-outfit",
 });
-
-const themeBoot = `(function(){try{var k="hooked-here-theme";var s=localStorage.getItem(k);var t=s==="light"||s==="dark"?s:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");var r=document.documentElement;r.setAttribute("data-theme",t);r.style.colorScheme=t;}catch(e){}})();`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
@@ -75,6 +75,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Script id="theme-boot" strategy="beforeInteractive">
           {themeBoot}
         </Script>
+        <ThemeBoot />
         <Providers>
           <SiteHeader />
           <main id="content">{children}</main>
