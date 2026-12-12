@@ -20,7 +20,7 @@ Uploads over 15 MB are refused. Anything larger than 2048 pixels on the long edg
 
 - Clerk for register and sign in. Set `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY`.
 - Vercel Analytics.
-- Sentry, only when `SENTRY_DSN` or `NEXT_PUBLIC_SENTRY_DSN` is set. No project is created until a key is present.
+- Sentry project `hooked-here` in org `me-or0`. Events send when `SENTRY_DSN` or `NEXT_PUBLIC_SENTRY_DSN` is set. Source map uploads also need `SENTRY_AUTH_TOKEN`.
 - Vercel Blob via `BLOB_STORE_ID` on Vercel. Local uploads also need `BLOB_READ_WRITE_TOKEN`.
 
 See `.env.example`.
