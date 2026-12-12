@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { HeroMap } from "@/components/hero-map";
 
 export const metadata: Metadata = {
   description:
@@ -31,14 +32,7 @@ export default function HomePage() {
             </Link>
           </div>
         </div>
-        <div className="stillwater" aria-hidden="true">
-          <span className="stillwater-reed r1" />
-          <span className="stillwater-reed r2" />
-          <span className="stillwater-reed r3" />
-          <span className="stillwater-reed r4" />
-          <span className="stillwater-reed r5" />
-          <span className="stillwater-pin" />
-        </div>
+        <HeroMap />
       </section>
       <section className="steps" aria-label="How it works">
         <article className="step">

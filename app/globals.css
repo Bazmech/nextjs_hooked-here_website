@@ -214,56 +214,121 @@ a { color: inherit; }
 .btn-danger { background: transparent; color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, var(--line)); }
 .btn-small { min-height: 2.3rem; padding-inline: 0.85rem; font-size: 0.92rem; }
 
-.stillwater {
+.hero-map {
   position: relative;
   height: 360px;
   border-radius: 28px;
   overflow: hidden;
   border: 1px solid var(--line);
-  background: linear-gradient(#d7e4ea, #8fb4b4 42%, #1e4d56 43%, #16383f);
+  background: #c5d6b8;
   box-shadow: var(--shadow);
 }
 
-[data-theme="dark"] .stillwater {
-  background: linear-gradient(#1a2428, #24383c 42%, #0c2c30 43%, #07191c);
+.hero-map-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
-.stillwater-reed {
+.hero-map-pin {
   position: absolute;
-  bottom: 46%;
-  width: 3px;
-  background: #2f5d3a;
-  border-radius: 999px 999px 0 0;
-  transform-origin: bottom;
+  z-index: 1;
+  transform: translate(-50%, -50%);
+  animation: hero-pin-drop 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-[data-theme="dark"] .stillwater-reed { background: #8fbf7a; }
-.stillwater-reed.r1 { left: 14%; height: 28%; transform: rotate(-6deg); }
-.stillwater-reed.r2 { left: 18%; height: 38%; }
-.stillwater-reed.r3 { left: 22%; height: 22%; transform: rotate(5deg); }
-.stillwater-reed.r4 { right: 18%; height: 34%; }
-.stillwater-reed.r5 { right: 13%; height: 24%; transform: rotate(8deg); }
+.hero-map-marker {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--reed);
+  border: 2px solid #fffaf1;
+  box-shadow: 0 4px 10px rgba(28, 36, 24, 0.22);
+}
 
-.stillwater-pin {
-  position: absolute;
-  left: 58%;
-  top: 58%;
+.hero-map-marker.is-open {
   width: 16px;
   height: 16px;
-  border-radius: 999px;
   background: var(--brass);
-  border: 2px solid #fffaf1;
-  box-shadow: 0 0 0 8px color-mix(in srgb, var(--brass) 35%, transparent);
+  box-shadow:
+    0 0 0 8px color-mix(in srgb, var(--brass) 32%, transparent),
+    0 4px 10px rgba(28, 36, 24, 0.22);
 }
 
-.stillwater-pin::after {
-  content: "";
+.hero-map-popup {
   position: absolute;
   left: 50%;
-  top: 50%;
-  width: 90px;
-  height: 1px;
-  background: color-mix(in srgb, var(--brass) 70%, transparent);
+  bottom: calc(100% + 14px);
+  z-index: 2;
+  width: max-content;
+  max-width: 11.5rem;
+  padding: 0.7rem 0.85rem 0.75rem;
+  border-radius: 14px;
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 0 14px 28px rgba(28, 36, 24, 0.28);
+  transform: translateX(-50%);
+  animation: hero-popup-in 650ms cubic-bezier(0.22, 1, 0.36, 1) 480ms both;
+}
+
+.hero-map-popup-kicker {
+  margin: 0;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--brass) 80%, white);
+}
+
+.hero-map-popup-title {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+}
+
+.hero-map-popup-meta {
+  margin: 0.2rem 0 0;
+  font-size: 0.78rem;
+  color: color-mix(in srgb, var(--paper) 72%, transparent);
+}
+
+.hero-map-popup-caret {
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  width: 12px;
+  height: 12px;
+  background: var(--ink);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.hero-map-water {
+  animation: hero-water-drift 5.5s ease-in-out infinite;
+}
+
+@keyframes hero-pin-drop {
+  from { opacity: 0; transform: translate(-50%, calc(-50% - 14px)) scale(0.86); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+@keyframes hero-popup-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(8px) scale(0.96); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+
+@keyframes hero-water-drift {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.9; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-map-pin,
+  .hero-map-popup,
+  .hero-map-water {
+    animation: none !important;
+  }
 }
 
 .steps {
@@ -469,7 +534,7 @@ a { color: inherit; }
 
 @media (max-width: 860px) {
   .hero, .steps, .split, .photo-grid, .ledger-row { grid-template-columns: 1fr; }
-  .stillwater { height: 240px; }
+  .hero-map { height: 240px; }
   .map-frame { height: 300px; }
   .ledger-row { justify-items: start; }
 }
