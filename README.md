@@ -1,36 +1,26 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Hooked Here
 
-## Getting Started
+A catch log for course fishing, and for every other kind of angling. Sign in, open a named log, and add photographs. A title, a note, and a map pin are optional. If the photograph has a location, that becomes the starting pin and you can move it.
 
-First, run the development server:
+Public logs are listed on `/catchlog`. Private logs stay off that page. Every log has a random share address at `/s/…` that opens it either way. Rotating the link retires the old address.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Storage
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Neon holds the logs. Uploaded photographs go to the private Vercel Blob store `hooked-here` and are served through `/media` after a permission check.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Production data uses the branch key `production`. Preview deployments and local development use `preview/<git-branch>` or `development/<git-branch>`, on both the database rows and the blob folder. They can share one database and one blob store without mixing. `DATA_BRANCH_KEY` can rename a non-production partition, and it cannot point at production.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The schema is created on first use, so a fresh Neon preview branch gets the tables when the app connects.
 
-## Learn More
+## Photographs
 
-To learn more about Next.js, take a look at the following resources:
+Uploads over 15 MB are refused. Anything larger than 2048 pixels on the long edge is resized, converted to WebP, and compressed toward 1.5 MB. Location is read from the photograph before that metadata is stripped.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Services
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Clerk for register and sign in. Set `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY`.
+- Vercel Analytics.
+- Sentry, only when `SENTRY_DSN` or `NEXT_PUBLIC_SENTRY_DSN` is set. No project is created until a key is present.
+- Vercel Blob via `BLOB_STORE_ID` on Vercel. Local uploads also need `BLOB_READ_WRITE_TOKEN`.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+See `.env.example`.
