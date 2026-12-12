@@ -55,7 +55,7 @@ async function OwnerLink({ ownerId, logId }: { ownerId: string; logId: string })
   }
   if (userId !== ownerId) return null;
   return (
-    <Link className="btn btn-quiet btn-small" href={`/log/${logId}`}>
+    <Link className="btn btn-quiet btn-small" href={`/log/${logId}/edit`}>
       Edit this log
     </Link>
   );
