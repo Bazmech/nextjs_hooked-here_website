@@ -37,6 +37,51 @@ export function cleanOptionalText(
   return { text };
 }
 
+export function cleanPlaceName(
+  value: FormDataEntryValue | null,
+): { error: string } | { placeName: string | null } {
+  const placeName = String(value ?? "").trim().replace(/\s+/g, " ");
+  if (!placeName) return { placeName: null };
+  if (placeName.length > 120) {
+    return { error: "The fishery or place name needs to be 120 characters or fewer." };
+  }
+  return { placeName };
+}
+
+export function cleanWebsiteUrl(
+  value: FormDataEntryValue | null,
+): { error: string } | { websiteUrl: string | null } {
+  const raw = String(value ?? "").trim();
+  if (!raw) return { websiteUrl: null };
+  if (raw.length > 500) {
+    return { error: "The website link needs to be 500 characters or fewer." };
+  }
+
+  const withScheme = /^[a-z][a-z0-9+.-]*:/i.test(raw) ? raw : `https://${raw}`;
+  let parsed: URL;
+  try {
+    parsed = new URL(withScheme);
+  } catch {
+    return { error: "Enter a website address, like https://example.com." };
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    return { error: "The website link needs to start with http:// or https://." };
+  }
+  if (parsed.username || parsed.password) {
+    return { error: "The website link cannot include a username or password." };
+  }
+  if (!parsed.hostname.includes(".")) {
+    return { error: "Enter a website address, like https://example.com." };
+  }
+
+  const websiteUrl =
+    parsed.pathname === "/" && !parsed.search && !parsed.hash ? parsed.origin : parsed.href;
+  if (websiteUrl.length > 500) {
+    return { error: "The website link needs to be 500 characters or fewer." };
+  }
+  return { websiteUrl };
+}
+
 export function cleanVisibility(
   value: FormDataEntryValue | null,
 ): { error: string } | { visibility: "private" | "public" } {

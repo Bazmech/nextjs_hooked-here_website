@@ -56,6 +56,7 @@ export default async function YourLogsPage() {
                 <span>
                   <h2>{log.name}</h2>
                   <span className="ledger-meta">
+                    {log.placeName ? `${log.placeName} · ` : ""}
                     {countLabel(log.catchCount, "photograph")} · {countLabel(log.pinnedCount, "pin")} ·{" "}
                     {formatDate(log.updatedAt)}
                   </span>

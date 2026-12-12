@@ -1,6 +1,8 @@
 export type ExportLog = {
   id: string;
   name: string;
+  placeName: string | null;
+  websiteUrl: string | null;
   visibility: "private" | "public";
   ownerLabel: string | null;
   createdAt: Date;
@@ -23,6 +25,8 @@ export type LogExport = {
   log: {
     id: string;
     name: string;
+    placeName: string | null;
+    websiteUrl: string | null;
     visibility: "private" | "public";
     ownerLabel: string | null;
     createdAt: string;
@@ -57,6 +61,8 @@ export function buildLogExport(
     log: {
       id: log.id,
       name: log.name,
+      placeName: log.placeName,
+      websiteUrl: log.websiteUrl,
       visibility: log.visibility,
       ownerLabel: log.ownerLabel,
       createdAt: log.createdAt.toISOString(),
@@ -111,6 +117,8 @@ export function logExportToCsv(data: LogExport) {
     "image_path",
     "log_id",
     "log_name",
+    "log_place_name",
+    "log_website_url",
     "log_visibility",
     "log_owner_label",
     "exported_at",
@@ -119,6 +127,8 @@ export function logExportToCsv(data: LogExport) {
   const logCells = [
     csvCell(data.log.id),
     csvCell(data.log.name),
+    csvCell(data.log.placeName),
+    csvCell(data.log.websiteUrl),
     csvCell(data.log.visibility),
     csvCell(data.log.ownerLabel),
     csvCell(data.exportedAt),
