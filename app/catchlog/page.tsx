@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
-import Image from "next/image";
-import Link from "next/link";
 import { Suspense } from "react";
+import { LogTiles } from "@/components/log-tiles";
 import { LoadingBank } from "@/components/loading-bank";
 import { Pagination } from "@/components/pagination";
 import { databaseConfigured } from "@/lib/db";
-import { countLabel, formatDate } from "@/lib/format";
 import { listPublicLogs } from "@/lib/queries";
 
 export const metadata: Metadata = {
@@ -44,30 +42,7 @@ async function CatchLogList({
           <p>When someone marks a log public, it will sit here with its photographs and pins.</p>
         </section>
       ) : (
-        <ul className="ledger">
-          {result.logs.map((log) => (
-            <li key={log.id}>
-              <Link className="ledger-row" href={`/catchlog/${log.id}`}>
-                {log.coverId ? (
-                  <span className="thumb">
-                    <Image src={`/media/${log.coverId}`} alt="" fill unoptimized sizes="112px" />
-                  </span>
-                ) : (
-                  <span className="thumb-empty">No photo</span>
-                )}
-                <span>
-                  <h2>{log.name}</h2>
-                  <span className="ledger-meta">
-                    {log.ownerLabel ? `${log.ownerLabel} · ` : ""}
-                    {countLabel(log.catchCount, "photograph")} · {countLabel(log.pinnedCount, "pin")} ·{" "}
-                    {formatDate(log.updatedAt)}
-                  </span>
-                </span>
-                <span className="muted">Open</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <LogTiles logs={result.logs} hrefFor={(id) => `/catchlog/${id}`} showOwner />
       )}
       <Pagination page={result.page} totalPages={result.totalPages} path="/catchlog" />
     </>

@@ -1,5 +1,6 @@
 "use client";
 
+import * as Sentry from "@sentry/nextjs";
 import { useEffect } from "react";
 import Link from "next/link";
 import { StatusPage } from "@/components/status-page";
@@ -15,8 +16,7 @@ export default function ErrorPage({
   const digest = errorDigest(error);
 
   useEffect(() => {
-    if (!process.env.NEXT_PUBLIC_SENTRY_DSN) return;
-    void import("@sentry/nextjs").then((Sentry) => Sentry.captureException(error));
+    Sentry.captureException(error);
   }, [error]);
 
   return (
@@ -32,9 +32,9 @@ export default function ErrorPage({
             <button className="btn" type="button" onClick={() => retry()}>
               Try again
             </button>
-          <Link className="btn btn-quiet" href="/">
-            Home
-          </Link>
+            <Link className="btn btn-quiet" href="/">
+              Home
+            </Link>
           </>
         }
       />

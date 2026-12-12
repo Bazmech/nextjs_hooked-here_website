@@ -64,18 +64,16 @@ export function CatchExplorer({ catches }: { catches: CatchView[] }) {
                   alt={item.title || "Catch photograph"}
                   fill
                   unoptimized
-                  sizes="(min-width: 860px) 40vw, 100vw"
+                  sizes="(min-width: 860px) 250px, 50vw"
                 />
               </span>
             </button>
             <div className="copy">
-              <h2 className="serif" style={{ fontSize: "1.6rem" }}>
-                {item.title || "Untitled photograph"}
-              </h2>
+              <h2 className="serif">{item.title || "Untitled photograph"}</h2>
               {item.capturedAt ? (
                 <p className="muted">Taken {formatDateTime(item.capturedAt)}</p>
               ) : null}
-              {item.description ? <p>{item.description}</p> : null}
+              {item.description ? <p className="description">{item.description}</p> : null}
               {item.latitude != null && item.longitude != null ? (
                 <p className="muted">
                   {item.latitude.toFixed(5)}, {item.longitude.toFixed(5)}

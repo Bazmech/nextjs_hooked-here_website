@@ -33,6 +33,12 @@ export const metadata: Metadata = {
     "A catch log for course fishing and every other kind of angling. Photograph the fish, pin the swim, and keep the story with the place.",
   applicationName: "Hooked Here",
   keywords: ["fishing", "catch log", "course fishing", "angling", "specimen fishing"],
+  // Browsers still request /favicon.ico; point them at the app icon so the
+  // request does not 404 outside clerkMiddleware and trip auth() on /_not-found.
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    shortcut: ["/icon.svg"],
+  },
   openGraph: {
     type: "website",
     locale: "en_GB",

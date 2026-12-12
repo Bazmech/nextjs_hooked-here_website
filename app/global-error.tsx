@@ -1,5 +1,6 @@
 "use client";
 
+import * as Sentry from "@sentry/nextjs";
 import { useEffect, useLayoutEffect } from "react";
 import { Fraunces, Outfit } from "next/font/google";
 import { StatusPage } from "@/components/status-page";
@@ -34,8 +35,7 @@ export default function GlobalError({
   }, []);
 
   useEffect(() => {
-    if (!process.env.NEXT_PUBLIC_SENTRY_DSN) return;
-    void import("@sentry/nextjs").then((Sentry) => Sentry.captureException(error));
+    Sentry.captureException(error);
   }, [error]);
 
   return (

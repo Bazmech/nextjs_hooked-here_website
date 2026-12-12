@@ -1,23 +1,13 @@
-import type { InstrumentationOnRequestError } from "next/dist/server/instrumentation/types";
-
-function sentryDsn() {
-  return process.env.SENTRY_DSN || process.env.NEXT_PUBLIC_SENTRY_DSN || "";
-}
+import * as Sentry from "@sentry/nextjs";
 
 export async function register() {
-  const dsn = sentryDsn();
-  if (!dsn) return;
-  const Sentry = await import("@sentry/nextjs");
-  Sentry.init({
-    dsn,
-    tracesSampleRate: 0.1,
-    environment: process.env.VERCEL_ENV || process.env.NODE_ENV,
-  });
+  if (process.env.NEXT_RUNTIME === "nodejs") {
+    await import("./sentry.server.config");
+  }
+
+  if (process.env.NEXT_RUNTIME === "edge") {
+    await import("./sentry.edge.config");
+  }
 }
 
-export const onRequestError: InstrumentationOnRequestError = async (error, request, context) => {
-  const dsn = sentryDsn();
-  if (!dsn) return;
-  const Sentry = await import("@sentry/nextjs");
-  await Sentry.captureRequestError(error, request, context);
-};
+export const onRequestError = Sentry.captureRequestError;

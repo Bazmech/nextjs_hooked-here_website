@@ -1,12 +1,15 @@
 import type { NextConfig } from "next";
+import { withSentryConfig } from "@sentry/nextjs/config";
 
 const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
     serverActions: {
-      bodySizeLimit: "16mb",
+      // Raw multipart body is larger than the file; leave headroom over MAX_UPLOAD_BYTES.
+      bodySizeLimit: "20mb",
     },
-    proxyClientMaxBodySize: "16mb",
+    // Proxy buffers the body for clerkMiddleware; truncation yields empty/corrupt uploads.
+    proxyClientMaxBodySize: "20mb",
   },
   cacheComponents: true,
   partialPrefetching: true,
@@ -27,4 +30,10 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default withSentryConfig(nextConfig, {
+  org: "me-or0",
+  project: "hooked-here",
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  silent: !process.env.CI,
+  widenClientFileUpload: true,
+});

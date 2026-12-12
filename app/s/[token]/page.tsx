@@ -3,8 +3,9 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CatchExplorer } from "@/components/catch-explorer";
 import { LoadingBank } from "@/components/loading-bank";
+import { LogPlace } from "@/components/log-place";
 import { databaseConfigured } from "@/lib/db";
-import { countLabel, formatDate } from "@/lib/format";
+import { countLabel, formatDate, logDescription } from "@/lib/format";
 import { getLogByShareToken, listCatches } from "@/lib/queries";
 import { isShareToken } from "@/lib/share";
 import type { CatchView } from "@/lib/types";
@@ -25,7 +26,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const cover = photos[0];
   return {
     title: log.name,
-    description: `${log.name}. A shared catch log on Hooked Here.`,
+    description: logDescription(log.name, log.placeName, "A shared catch log on Hooked Here."),
     robots: { index: false, follow: false },
     openGraph: cover
       ? { images: [`/media/${cover.id}?t=${encodeURIComponent(token)}`] }
@@ -64,6 +65,7 @@ async function SharedLog({ params }: Params) {
         <div>
           <p className="kicker">{log.visibility === "private" ? "Private link" : "Shared log"}</p>
           <h1>{log.name}</h1>
+          <LogPlace placeName={log.placeName} websiteUrl={log.websiteUrl} />
           <p className="muted">
             {countLabel(photos.length, "photograph")} · Updated {formatDate(log.updatedAt)}
           </p>

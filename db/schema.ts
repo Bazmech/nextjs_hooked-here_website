@@ -16,6 +16,8 @@ export const catchLogs = pgTable(
     ownerId: text("owner_id").notNull(),
     ownerLabel: text("owner_label"),
     name: text("name").notNull(),
+    placeName: text("place_name"),
+    websiteUrl: text("website_url"),
     visibility: text("visibility").$type<"private" | "public">().notNull().default("private"),
     shareToken: text("share_token").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

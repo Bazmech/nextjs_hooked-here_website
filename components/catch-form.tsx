@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import exifr from "exifr";
 import { useActionState, useEffect, useState } from "react";
 import { addCatch, updateCatch } from "@/app/log/actions";
@@ -26,6 +27,7 @@ export function CatchForm(props: {
   initialLongitude?: number | null;
 }) {
   const isEdit = Boolean(props.catchId);
+  const router = useRouter();
   const action = isEdit
     ? updateCatch.bind(null, props.logId, props.catchId ?? "")
     : addCatch.bind(null, props.logId);
@@ -33,14 +35,27 @@ export function CatchForm(props: {
     action,
     initialActionState,
   );
+  const [dismissedNonce, setDismissedNonce] = useState<number | null>(null);
+  const successNonce = state.ok ? state.nonce : null;
+
+  useEffect(() => {
+    if (successNonce == null) return;
+    router.refresh();
+  }, [successNonce, router]);
+
   return (
     <CatchFields
-      key={!isEdit && state.ok ? state.nonce : "keep"}
+      // Remount after each successful add so the file input clears. Keep the
+      // same key while state.ok stays true so a second photo can be chosen.
+      key={isEdit ? "edit" : successNonce != null ? `ok-${successNonce}` : "idle"}
       {...props}
       formAction={formAction}
       pending={pending}
       error={state.ok ? "" : state.error}
-      saved={state.ok}
+      saved={state.ok && dismissedNonce !== state.nonce}
+      onPickFile={() => {
+        if (state.ok) setDismissedNonce(state.nonce);
+      }}
     />
   );
 }
@@ -56,6 +71,7 @@ function CatchFields({
   pending,
   error,
   saved,
+  onPickFile,
 }: {
   logId: string;
   catchId?: string;
@@ -68,6 +84,7 @@ function CatchFields({
   pending: boolean;
   error: string;
   saved: boolean;
+  onPickFile: () => void;
 }) {
   const isEdit = Boolean(catchId);
   const [preview, setPreview] = useState<string | null>(null);
@@ -123,6 +140,7 @@ function CatchFields({
   }, [preview]);
 
   async function onFile(file: File | null) {
+    onPickFile();
     setLocalError("");
     setNote("");
     if (preview) URL.revokeObjectURL(preview);
