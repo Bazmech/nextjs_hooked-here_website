@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Terms",
   description:
-    "Terms for using Hooked Here. Photographs and other material stay owned by the person who created them. Uploading confirms you have permission, and gives permission for them to be shown on the site.",
+    "Terms for using Hooked Here. Photographs stay owned by the person who created them. Uploads are fishing photographs, with no nudity or other material that is not the angling. Uploading gives permission for them to be shown on the site.",
 };
 
 export default function TermsPage() {
@@ -48,6 +48,17 @@ export default function TermsPage() {
         <p>
           Upload only what you have permission to show. A photograph of someone else’s catch is
           still theirs.
+        </p>
+
+        <h2>Fishing photographs only</h2>
+        <p>
+          Hooked Here is a catch log. A photograph should be of the fishing: the fish, the swim, the
+          session, the tackle, or the water. A title or a note should be about that too.
+        </p>
+        <p>
+          Nudity and sexual content are not allowed. Neither is a photograph, title, or note that
+          has nothing to do with the fishing, or that is abusive, threatening, or hateful. Hooked
+          Here may remove that material or the log, and may close the account.
         </p>
 
         <h2>Logs, public pages, and share links</h2>
