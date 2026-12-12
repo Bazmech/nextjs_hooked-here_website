@@ -42,7 +42,12 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 async function OwnerLink({ ownerId, logId }: { ownerId: string; logId: string }) {
   if (!clerkConfigured()) return null;
-  const { userId } = await auth();
+  let userId: string | null = null;
+  try {
+    ({ userId } = await auth());
+  } catch {
+    return null;
+  }
   if (userId !== ownerId) return null;
   return (
     <Link className="btn btn-quiet btn-small" href={`/log/${logId}`}>

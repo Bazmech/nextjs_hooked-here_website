@@ -13,6 +13,8 @@ export async function storeCatchImage(pathname: string, body: Buffer) {
     contentType: "image/webp",
     addRandomSuffix: false,
     allowOverwrite: false,
+    // Large phone photos are more reliable as parallel parts than one PUT.
+    multipart: true,
   });
 }
 

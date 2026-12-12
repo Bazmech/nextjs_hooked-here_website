@@ -20,11 +20,16 @@ export async function GET(
     return new Response(null, { status: 404 });
   }
 
-  const session = await auth();
-  if (!session.userId) return new Response(null, { status: 404 });
+  let userId: string | null = null;
+  try {
+    userId = (await auth()).userId;
+  } catch {
+    return new Response(null, { status: 404 });
+  }
+  if (!userId) return new Response(null, { status: 404 });
 
   const log = await getLog(id);
-  if (!log || log.ownerId !== session.userId) return new Response(null, { status: 404 });
+  if (!log || log.ownerId !== userId) return new Response(null, { status: 404 });
 
   const photographs = await listCatches(log.id);
   const format = parseExportFormat(new URL(request.url).searchParams.get("format"));
