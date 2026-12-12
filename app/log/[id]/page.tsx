@@ -87,7 +87,15 @@ export default async function ManageLogPage({ params }: Params) {
                     <form action={deleteCatch}>
                       <input type="hidden" name="logId" value={log.id} />
                       <input type="hidden" name="catchId" value={photo.id} />
-                      <ConfirmButton confirm="Delete it">Delete</ConfirmButton>
+                      <ConfirmButton
+                        title={
+                          photo.title ? `Delete “${photo.title}”?` : "Delete this photograph?"
+                        }
+                        message="This removes the photograph from the log."
+                        confirm="Delete it"
+                      >
+                        Delete
+                      </ConfirmButton>
                     </form>
                   </span>
                 </div>
@@ -101,7 +109,13 @@ export default async function ManageLogPage({ params }: Params) {
         <p>This removes the log, its photographs, and the share link.</p>
         <form action={deleteLog}>
           <input type="hidden" name="logId" value={log.id} />
-          <ConfirmButton confirm="Delete the log">Delete log</ConfirmButton>
+          <ConfirmButton
+            title={`Delete “${log.name}”?`}
+            message="This removes the log, its photographs, and the share link."
+            confirm="Delete the log"
+          >
+            Delete log
+          </ConfirmButton>
         </form>
       </section>
     </div>
