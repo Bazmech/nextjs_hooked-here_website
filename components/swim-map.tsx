@@ -1,7 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Map as LeafletMap, Marker, TileLayer } from "leaflet";
+import type { Layer, Map as LeafletMap, Marker } from "leaflet";
+import "leaflet/dist/leaflet.css";
+import "maplibre-gl/dist/maplibre-gl.css";
+
+const maplibreWorkerUrl = new URL(
+  "maplibre-gl/dist/maplibre-gl-worker.mjs",
+  import.meta.url,
+).toString();
 
 export type MapPoint = {
   id: string;
@@ -12,12 +19,12 @@ export type MapPoint = {
 
 const UK = { latitude: 52.8, longitude: -1.5 };
 const attribution =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
+  '<a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer">&copy; OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>';
 
-function tileUrl(theme: "light" | "dark") {
+function styleUrl(theme: "light" | "dark") {
   return theme === "dark"
-    ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-    : "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
+    ? "https://tiles.openfreemap.org/styles/dark"
+    : "https://tiles.openfreemap.org/styles/liberty";
 }
 
 function readTheme(): "light" | "dark" {
@@ -41,7 +48,7 @@ export default function SwimMap({
 }) {
   const host = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletMap | null>(null);
-  const tileRef = useRef<TileLayer | null>(null);
+  const tileRef = useRef<Layer | null>(null);
   const markersRef = useRef<Marker[]>([]);
   const fittedRef = useRef(false);
   const onChangeRef = useRef(onChange);
@@ -57,42 +64,46 @@ export default function SwimMap({
     const hostEl = host.current;
     if (!hostEl) return;
     let cancelled = false;
+    let observer: MutationObserver | null = null;
 
-    void import("leaflet").then((L) => {
-      if (cancelled || !host.current) return;
-      const map = L.map(host.current, { scrollWheelZoom: false });
-      mapRef.current = map;
-      const tiles = L.tileLayer(tileUrl(readTheme()), {
-        subdomains: "abcd",
-        maxZoom: 19,
-        attribution,
-      }).addTo(map);
-      tileRef.current = tiles;
-      map.setView([UK.latitude, UK.longitude], 6);
-      window.setTimeout(() => map.invalidateSize(), 60);
-      setReady((count) => count + 1);
-    });
+    void Promise.all([import("leaflet"), import("maplibre-gl"), import("@maplibre/maplibre-gl-leaflet")]).then(
+      ([L, maplibre, glLeaflet]) => {
+        if (cancelled || !host.current) return;
+        maplibre.setWorkerUrl(maplibreWorkerUrl);
+        const baseLayer = (theme: "light" | "dark") =>
+          glLeaflet.maplibreGL({
+            style: styleUrl(theme),
+            attributionControl: false,
+          });
+        const map = L.map(host.current, {
+          scrollWheelZoom: false,
+          minZoom: 1,
+          zoomAnimation: false,
+          fadeAnimation: false,
+        });
+        mapRef.current = map;
+        map.attributionControl.addAttribution(attribution);
+        tileRef.current = baseLayer(readTheme()).addTo(map);
+        map.setView([UK.latitude, UK.longitude], 6);
+        window.setTimeout(() => map.invalidateSize(), 60);
+        setReady((count) => count + 1);
 
-    const observer = new MutationObserver(() => {
-      const map = mapRef.current;
-      if (!map) return;
-      void import("leaflet").then((L) => {
-        tileRef.current?.remove();
-        tileRef.current = L.tileLayer(tileUrl(readTheme()), {
-          subdomains: "abcd",
-          maxZoom: 19,
-          attribution,
-        }).addTo(map);
-      });
-    });
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-theme"],
-    });
+        observer = new MutationObserver(() => {
+          const current = mapRef.current;
+          if (!current) return;
+          tileRef.current?.remove();
+          tileRef.current = baseLayer(readTheme()).addTo(current);
+        });
+        observer.observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: ["data-theme"],
+        });
+      },
+    );
 
     return () => {
       cancelled = true;
-      observer.disconnect();
+      observer?.disconnect();
       mapRef.current?.remove();
       mapRef.current = null;
       tileRef.current = null;
@@ -137,8 +148,8 @@ export default function SwimMap({
             onChangeRef.current?.({ latitude: next.lat, longitude: next.lng });
           });
           markersRef.current.push(marker);
-          map.panTo([value.latitude, value.longitude]);
-          if (map.getZoom() < 12) map.setZoom(14);
+          const nextZoom = map.getZoom() < 12 ? 14 : map.getZoom();
+          map.setView([value.latitude, value.longitude], nextZoom, { animate: false });
         }
         return;
       }
