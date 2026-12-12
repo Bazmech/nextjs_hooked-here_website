@@ -391,6 +391,19 @@ a { color: inherit; }
 .thumb img { object-fit: cover; }
 .ledger-row h2 { margin: 0 0 0.2rem; font-size: 1.55rem; }
 .ledger-meta, .muted { color: var(--muted); }
+.place-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.85rem;
+  align-items: baseline;
+  margin: 0.7rem 0 0;
+}
+.place-name {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+}
+.place-link { color: var(--water); }
 .badge {
   display: inline-flex;
   align-items: center;

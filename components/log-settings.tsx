@@ -7,10 +7,14 @@ import { initialActionState } from "@/lib/types";
 export function LogSettings({
   id,
   name,
+  placeName,
+  websiteUrl,
   visibility,
 }: {
   id: string;
   name: string;
+  placeName: string | null;
+  websiteUrl: string | null;
   visibility: "private" | "public";
 }) {
   const [state, action, pending] = useActionState(updateLog, initialActionState);
@@ -22,6 +26,32 @@ export function LogSettings({
         <span>Name</span>
         <input name="name" required maxLength={80} defaultValue={name} />
       </label>
+      <label className="field">
+        <span>Fishery or place</span>
+        <input
+          name="placeName"
+          maxLength={120}
+          defaultValue={placeName ?? ""}
+          placeholder="Magpie Lake"
+          autoComplete="off"
+        />
+      </label>
+      <label className="field">
+        <span>Website</span>
+        <input
+          name="websiteUrl"
+          type="text"
+          inputMode="url"
+          spellCheck={false}
+          maxLength={500}
+          defaultValue={websiteUrl ?? ""}
+          placeholder="https://example.com"
+          autoComplete="url"
+        />
+      </label>
+      <p className="muted">
+        Optional. Shown when someone views the log, so they can find the water or who manages it.
+      </p>
       <fieldset className="field" style={{ border: 0, margin: 0, padding: 0 }}>
         <legend>Who can see it</legend>
         <div className="check-row">

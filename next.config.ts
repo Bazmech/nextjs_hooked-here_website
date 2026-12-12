@@ -4,9 +4,11 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
     serverActions: {
-      bodySizeLimit: "16mb",
+      // Raw multipart body is larger than the file; leave headroom over MAX_UPLOAD_BYTES.
+      bodySizeLimit: "20mb",
     },
-    proxyClientMaxBodySize: "16mb",
+    // Proxy buffers the body for clerkMiddleware; truncation yields empty/corrupt uploads.
+    proxyClientMaxBodySize: "20mb",
   },
   cacheComponents: true,
   partialPrefetching: true,

@@ -14,8 +14,10 @@ import {
   logExportToJson,
   parseExportFormat,
 } from "../lib/export.ts";
+import { logDescription, safeWebsiteUrl, websiteHost } from "../lib/format.ts";
 import { prepareCatchImage } from "../lib/images.ts";
 import { MAX_EDGE } from "../lib/limits.ts";
+import { cleanPlaceName, cleanWebsiteUrl } from "../lib/validators.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 registerHooks({
@@ -102,6 +104,8 @@ const exportedAt = new Date("2026-03-12T10:00:00.000Z");
 const sampleLog = {
   id: "11111111-1111-4111-8111-111111111111",
   name: "Spring Ten",
+  placeName: "Magpie Lake",
+  websiteUrl: "https://example.com/waters",
   visibility: "private" as const,
   ownerLabel: "Baz",
   createdAt: new Date("2026-03-01T09:00:00.000Z"),
@@ -131,14 +135,49 @@ assert.equal(parseExportFormat(null), "json");
 
 const json = JSON.parse(logExportToJson(sample));
 assert.equal(json.log.name, "Spring Ten");
+assert.equal(json.log.placeName, "Magpie Lake");
+assert.equal(json.log.websiteUrl, "https://example.com/waters");
 assert.equal(json.photographs.length, 1);
 
 const csv = logExportToCsv(sample);
 assert.match(csv, /^photograph_id,/);
+assert.match(csv, /log_place_name,log_website_url/);
 assert.match(csv, /"Mirror, ""big"""/);
 assert.match(csv, /"Line one\nLine two"/);
 const emptyCsv = logExportToCsv(buildLogExport(sampleLog, [], exportedAt));
 assert.equal(emptyCsv.split("\n")[0], csv.split("\n")[0]);
-assert.match(emptyCsv, /,Spring Ten,private,Baz,2026-03-12T10:00:00.000Z\n$/);
+assert.match(
+  emptyCsv,
+  /,Spring Ten,Magpie Lake,https:\/\/example.com\/waters,private,Baz,2026-03-12T10:00:00.000Z\n$/,
+);
+
+const place = cleanPlaceName("  Magpie   Lake  ");
+assert.equal("error" in place, false);
+if (!("error" in place)) assert.equal(place.placeName, "Magpie Lake");
+assert.deepEqual(cleanPlaceName("   "), { placeName: null });
+assert.equal("error" in cleanPlaceName("a".repeat(121)), true);
+
+const bare = cleanWebsiteUrl("example.com/waters");
+assert.equal("error" in bare, false);
+if (!("error" in bare)) assert.equal(bare.websiteUrl, "https://example.com/waters");
+const https = cleanWebsiteUrl("https://www.Example.com");
+assert.equal("error" in https, false);
+if (!("error" in https)) assert.equal(https.websiteUrl, "https://www.example.com");
+assert.deepEqual(cleanWebsiteUrl("  "), { websiteUrl: null });
+assert.equal("error" in cleanWebsiteUrl("javascript:alert(1)"), true);
+assert.equal("error" in cleanWebsiteUrl("https://user:pass@example.com"), true);
+assert.equal("error" in cleanWebsiteUrl("ftp://example.com/lake"), true);
+assert.equal("error" in cleanWebsiteUrl("not a website"), true);
+assert.equal(safeWebsiteUrl("javascript:alert(1)"), null);
+assert.equal(safeWebsiteUrl("https://example.com/waters"), "https://example.com/waters");
+assert.equal(websiteHost("https://www.example.com/waters"), "example.com");
+assert.equal(
+  logDescription("Spring Ten", "Magpie Lake", "A shared catch log on Hooked Here."),
+  "Spring Ten at Magpie Lake. A shared catch log on Hooked Here.",
+);
+assert.equal(
+  logDescription("Spring Ten", null, "A shared catch log on Hooked Here."),
+  "Spring Ten. A shared catch log on Hooked Here.",
+);
 
 console.log("branch keys, image resize, listing cover, and log export ok");

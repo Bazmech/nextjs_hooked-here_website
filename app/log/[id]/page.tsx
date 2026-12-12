@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { CatchForm } from "@/components/catch-form";
 import { ConfirmButton } from "@/components/confirm-button";
 import { LogActions } from "@/components/log-actions";
+import { LogPlace } from "@/components/log-place";
 import { LogSettings } from "@/components/log-settings";
 import { deleteCatch, deleteLog } from "@/app/log/actions";
 import { requireOwner } from "@/lib/auth";
@@ -50,11 +51,18 @@ export default async function ManageLogPage({ params }: Params) {
           <h1>{log.name}</h1>
           <LogActions url={`${origin}/s/${log.shareToken}`} logId={log.id} />
         </div>
+        <LogPlace placeName={log.placeName} websiteUrl={log.websiteUrl} />
         <p className="muted">Updated {formatDate(log.updatedAt)}</p>
       </div>
       <section className="panel">
         <h2>Details</h2>
-        <LogSettings id={log.id} name={log.name} visibility={log.visibility} />
+        <LogSettings
+          id={log.id}
+          name={log.name}
+          placeName={log.placeName}
+          websiteUrl={log.websiteUrl}
+          visibility={log.visibility}
+        />
       </section>
       <section className="panel">
         <h2>Add a photograph</h2>
