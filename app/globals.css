@@ -530,7 +530,22 @@ a { color: inherit; }
 
 .site-footer { border-top: 1px solid var(--line); padding: 1.5rem 0 2rem; color: var(--muted); }
 .site-footer-inner { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; margin-top: 0.35rem; }
+.footer-links a { color: inherit; text-underline-offset: 0.18em; }
+.footer-links a:hover { color: var(--ink); }
 .branch-note { margin: 0.4rem 0 0; font-size: 0.85rem; }
+
+.legal { max-width: 42rem; }
+.legal h2 {
+  margin: 2rem 0 0.45rem;
+  font-size: 1.7rem;
+  line-height: 1.2;
+}
+.legal p, .legal li { color: var(--muted); }
+.legal p { margin: 0.65rem 0 0; }
+.legal ul { margin: 0.65rem 0 0; padding-left: 1.35rem; list-style: disc; }
+.legal li + li { margin-top: 0.4rem; }
+.legal-updated { margin-top: 2rem; font-size: 0.92rem; }
 
 @media (max-width: 860px) {
   .hero, .steps, .split, .photo-grid, .ledger-row { grid-template-columns: 1fr; }
