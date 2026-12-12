@@ -11,12 +11,14 @@ export function ConfirmButton({
   title,
   message,
   tone = "danger",
+  triggerClassName,
 }: {
   children: string;
   confirm: string;
   title: string;
   message: string;
   tone?: "danger" | "quiet";
+  triggerClassName?: string;
 }) {
   const { pending } = useFormStatus();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -26,7 +28,7 @@ export function ConfirmButton({
   const [open, setOpen] = useState(false);
   const titleId = useId();
   const messageId = useId();
-  const className = `btn btn-small ${tone === "danger" ? "btn-danger" : "btn-quiet"}`;
+  const buttonClass = `btn btn-small ${tone === "danger" ? "btn-danger" : "btn-quiet"}`;
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -76,7 +78,13 @@ export function ConfirmButton({
 
   return (
     <>
-      <button type="button" className={className} onClick={openDialog} disabled={pending}>
+      <button
+        type="button"
+        className={triggerClassName ?? buttonClass}
+        role={triggerClassName ? "menuitem" : undefined}
+        onClick={openDialog}
+        disabled={pending}
+      >
         {children}
       </button>
       <dialog
@@ -107,7 +115,7 @@ export function ConfirmButton({
             Cancel
           </button>
           {open ? (
-            <button type="submit" className={className} disabled={pending} onClick={confirmDelete}>
+            <button type="submit" className={buttonClass} disabled={pending} onClick={confirmDelete}>
               {pending ? "Working…" : confirm}
             </button>
           ) : null}

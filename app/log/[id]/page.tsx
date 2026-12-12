@@ -4,10 +4,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CatchForm } from "@/components/catch-form";
 import { ConfirmButton } from "@/components/confirm-button";
-import { DownloadPanel } from "@/components/download-panel";
+import { LogActions } from "@/components/log-actions";
 import { LogPlace } from "@/components/log-place";
 import { LogSettings } from "@/components/log-settings";
-import { SharePanel } from "@/components/share-panel";
 import { deleteCatch, deleteLog } from "@/app/log/actions";
 import { requireOwner } from "@/lib/auth";
 import { databaseConfigured } from "@/lib/db";
@@ -48,24 +47,23 @@ export default async function ManageLogPage({ params }: Params) {
         <p className="kicker">
           <Link href="/log">Your logs</Link>
         </p>
-        <h1>{log.name}</h1>
+        <div className="log-title-row">
+          <h1>{log.name}</h1>
+          <LogActions url={`${origin}/s/${log.shareToken}`} logId={log.id} />
+        </div>
         <LogPlace placeName={log.placeName} websiteUrl={log.websiteUrl} />
         <p className="muted">Updated {formatDate(log.updatedAt)}</p>
       </div>
-      <div className="split">
-        <section className="panel">
-          <h2>Details</h2>
-          <LogSettings
-            id={log.id}
-            name={log.name}
-            placeName={log.placeName}
-            websiteUrl={log.websiteUrl}
-            visibility={log.visibility}
-          />
-        </section>
-        <SharePanel url={`${origin}/s/${log.shareToken}`} logId={log.id} />
-      </div>
-      <DownloadPanel logId={log.id} />
+      <section className="panel">
+        <h2>Details</h2>
+        <LogSettings
+          id={log.id}
+          name={log.name}
+          placeName={log.placeName}
+          websiteUrl={log.websiteUrl}
+          visibility={log.visibility}
+        />
+      </section>
       <section className="panel">
         <h2>Add a photograph</h2>
         <CatchForm logId={log.id} />
