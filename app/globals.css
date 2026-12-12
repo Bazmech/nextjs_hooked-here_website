@@ -159,6 +159,28 @@ a { color: inherit; }
 
 .page { padding: 2.25rem 0 4.5rem; }
 
+.status-page {
+  max-width: 38rem;
+  padding-top: 1.75rem;
+}
+
+.status-page h1 {
+  margin: 0;
+  font-size: clamp(2.6rem, 6vw, 4.2rem);
+  max-width: 14ch;
+}
+
+.status-page .lede { margin: 1rem 0 0; }
+.status-page .hero-actions { margin-top: 1.5rem; }
+
+.status-brand { margin: 0 0 0.25rem; }
+
+.status-note {
+  margin: 1.5rem 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
 .kicker {
   margin: 0 0 0.8rem;
   color: var(--reed);
