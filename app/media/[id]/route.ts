@@ -26,8 +26,13 @@ export async function GET(
   const token = new URL(request.url).searchParams.get("t");
   let userId: string | null = null;
   if (clerkConfigured()) {
-    const session = await auth();
-    userId = session.userId;
+    try {
+      const session = await auth();
+      userId = session.userId;
+    } catch {
+      // Missing clerkMiddleware context (e.g. unmatched asset 404) must not 500 the image.
+      userId = null;
+    }
   }
 
   const allowed =

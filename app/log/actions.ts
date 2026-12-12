@@ -26,13 +26,32 @@ function refreshLog(id: string, shareToken?: string) {
   if (shareToken) revalidatePath(`/s/${shareToken}`);
 }
 
+function saveFailureMessage(error: unknown) {
+  const message = error instanceof Error ? error.message : String(error);
+  if (/middleware|auth\(\)|signed out|unauthorized|forbidden|403/i.test(message)) {
+    return "Your session expired. Sign in again, then add the photograph.";
+  }
+  if (/body|too large|payload|entity too large|413/i.test(message)) {
+    return "That photograph was too large to upload. Try a smaller file.";
+  }
+  if (/blob|pathname|overwrite|quota|oidc|credential/i.test(message)) {
+    return "The photograph store rejected the upload. Try again in a moment.";
+  }
+  return "The photograph could not be saved.";
+}
+
 async function readPhotograph(
   formData: FormData,
   required: boolean,
 ): Promise<{ error: string } | { prepared: PreparedImage | null }> {
   const file = formData.get("image");
   if (!(file instanceof File) || file.size === 0) {
-    if (required) return { error: "A photograph is required." as const };
+    if (required) {
+      return {
+        error:
+          "A photograph is required. If you already chose one, pick the file again and submit.",
+      };
+    }
     return { prepared: null };
   }
   if (file.size > MAX_UPLOAD_BYTES) {
@@ -222,7 +241,7 @@ export async function addCatch(
   } catch (error) {
     unstable_rethrow(error);
     await reportError(error);
-    return { ok: false, error: "The photograph could not be saved." };
+    return { ok: false, error: saveFailureMessage(error) };
   }
 }
 
@@ -302,7 +321,7 @@ export async function updateCatch(
   } catch (error) {
     unstable_rethrow(error);
     await reportError(error);
-    return { ok: false, error: "The photograph could not be saved." };
+    return { ok: false, error: saveFailureMessage(error) };
   }
 }
 
