@@ -187,7 +187,7 @@ a { color: inherit; }
   font-size: 1.12rem;
 }
 
-.hero-actions, .stat-row, .share-row, .row-actions {
+.hero-actions, .stat-row, .row-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
@@ -484,15 +484,65 @@ a { color: inherit; }
   color: inherit;
 }
 
-.share-url {
-  flex: 1;
-  min-width: 12rem;
-  overflow-wrap: anywhere;
-  padding: 0.7rem 0.8rem;
-  border-radius: 12px;
-  background: var(--paper);
+.log-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 5;
+}
+.log-title-row h1 { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.log-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-left: auto;
+}
+.menu { position: relative; }
+.menu-trigger { gap: 0.4rem; }
+.menu-chevron { width: 0.72rem; height: 0.48rem; display: block; }
+.menu-trigger[aria-expanded="true"] .menu-chevron { transform: rotate(180deg); }
+.menu-panel {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  min-width: 11.5rem;
+  max-width: min(18rem, calc(100vw - 2rem));
+  padding: 0.35rem;
+  border-radius: 16px;
   border: 1px solid var(--line);
-  font-size: 0.92rem;
+  background: var(--paper-2);
+  box-shadow: var(--shadow);
+  display: grid;
+  gap: 0.15rem;
+}
+.menu-panel form { margin: 0; }
+.menu-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 2.3rem;
+  padding: 0.4rem 0.75rem;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.menu-item:hover,
+.menu-item:focus-visible { background: var(--reed-2); }
+.menu-item:disabled { opacity: 0.6; cursor: progress; }
+.menu-note {
+  margin: 0.1rem 0.35rem 0.35rem;
+  overflow-wrap: anywhere;
+  font-size: 0.82rem;
+  color: var(--muted);
 }
 .danger-zone { margin-top: 2rem; border-color: color-mix(in srgb, var(--danger) 40%, var(--line)); }
 .confirm-dialog {
