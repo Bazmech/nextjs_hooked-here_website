@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CatchForm } from "@/components/catch-form";
 import { ConfirmButton } from "@/components/confirm-button";
+import { DownloadPanel } from "@/components/download-panel";
 import { LogSettings } from "@/components/log-settings";
 import { SharePanel } from "@/components/share-panel";
 import { deleteCatch, deleteLog } from "@/app/log/actions";
@@ -56,6 +57,7 @@ export default async function ManageLogPage({ params }: Params) {
         </section>
         <SharePanel url={`${origin}/s/${log.shareToken}`} logId={log.id} />
       </div>
+      <DownloadPanel logId={log.id} />
       <section className="panel">
         <h2>Add a photograph</h2>
         <CatchForm logId={log.id} />

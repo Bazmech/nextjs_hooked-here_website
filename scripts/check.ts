@@ -7,6 +7,13 @@ import { drizzle } from "drizzle-orm/neon-http";
 import sharp from "sharp";
 import { catchLogs } from "../db/schema.ts";
 import { getBranchKey, sanitizeSegment } from "../lib/branch.ts";
+import {
+  buildLogExport,
+  exportFilename,
+  logExportToCsv,
+  logExportToJson,
+  parseExportFormat,
+} from "../lib/export.ts";
 import { prepareCatchImage } from "../lib/images.ts";
 import { MAX_EDGE } from "../lib/limits.ts";
 
@@ -91,4 +98,47 @@ assert.equal(
 );
 assert.equal(listing.split(`"catches"."log_id" = "catch_logs"."id"`).length - 1, 3);
 
-console.log("branch keys, image resize, and listing cover ok");
+const exportedAt = new Date("2026-03-12T10:00:00.000Z");
+const sampleLog = {
+  id: "11111111-1111-4111-8111-111111111111",
+  name: "Spring Ten",
+  visibility: "private" as const,
+  ownerLabel: "Baz",
+  createdAt: new Date("2026-03-01T09:00:00.000Z"),
+  updatedAt: new Date("2026-03-11T18:00:00.000Z"),
+};
+const sample = buildLogExport(
+  sampleLog,
+  [
+    {
+      id: "22222222-2222-4222-8222-222222222222",
+      title: 'Mirror, "big"',
+      description: "Line one\nLine two",
+      latitude: 51.5,
+      longitude: -0.1,
+      capturedAt: new Date("2026-03-10T07:30:00.000Z"),
+      createdAt: new Date("2026-03-10T08:00:00.000Z"),
+      updatedAt: new Date("2026-03-10T08:00:00.000Z"),
+    },
+  ],
+  exportedAt,
+);
+
+assert.equal(sample.photographs[0]?.imagePath, "/media/22222222-2222-4222-8222-222222222222");
+assert.equal(exportFilename("Spring Ten!", "json", exportedAt), "spring-ten-2026-03-12.json");
+assert.equal(parseExportFormat("csv"), "csv");
+assert.equal(parseExportFormat(null), "json");
+
+const json = JSON.parse(logExportToJson(sample));
+assert.equal(json.log.name, "Spring Ten");
+assert.equal(json.photographs.length, 1);
+
+const csv = logExportToCsv(sample);
+assert.match(csv, /^photograph_id,/);
+assert.match(csv, /"Mirror, ""big"""/);
+assert.match(csv, /"Line one\nLine two"/);
+const emptyCsv = logExportToCsv(buildLogExport(sampleLog, [], exportedAt));
+assert.equal(emptyCsv.split("\n")[0], csv.split("\n")[0]);
+assert.match(emptyCsv, /,Spring Ten,private,Baz,2026-03-12T10:00:00.000Z\n$/);
+
+console.log("branch keys, image resize, listing cover, and log export ok");
