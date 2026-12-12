@@ -16,6 +16,7 @@ export type CatchView = {
 export type LogCard = {
   id: string;
   name: string;
+  placeName: string | null;
   visibility: "private" | "public";
   ownerLabel: string | null;
   updatedAt: string;

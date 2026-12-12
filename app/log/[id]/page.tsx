@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { CatchForm } from "@/components/catch-form";
 import { ConfirmButton } from "@/components/confirm-button";
 import { DownloadPanel } from "@/components/download-panel";
+import { LogPlace } from "@/components/log-place";
 import { LogSettings } from "@/components/log-settings";
 import { SharePanel } from "@/components/share-panel";
 import { deleteCatch, deleteLog } from "@/app/log/actions";
@@ -48,12 +49,19 @@ export default async function ManageLogPage({ params }: Params) {
           <Link href="/log">Your logs</Link>
         </p>
         <h1>{log.name}</h1>
+        <LogPlace placeName={log.placeName} websiteUrl={log.websiteUrl} />
         <p className="muted">Updated {formatDate(log.updatedAt)}</p>
       </div>
       <div className="split">
         <section className="panel">
           <h2>Details</h2>
-          <LogSettings id={log.id} name={log.name} visibility={log.visibility} />
+          <LogSettings
+            id={log.id}
+            name={log.name}
+            placeName={log.placeName}
+            websiteUrl={log.websiteUrl}
+            visibility={log.visibility}
+          />
         </section>
         <SharePanel url={`${origin}/s/${log.shareToken}`} logId={log.id} />
       </div>

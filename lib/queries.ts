@@ -12,6 +12,7 @@ const PAGE_SIZE = 10;
 function toCard(row: {
   id: string;
   name: string;
+  placeName: string | null;
   visibility: "private" | "public";
   ownerLabel: string | null;
   updatedAt: Date;
@@ -22,6 +23,7 @@ function toCard(row: {
   return {
     id: row.id,
     name: row.name,
+    placeName: row.placeName,
     visibility: row.visibility,
     ownerLabel: row.ownerLabel,
     updatedAt: row.updatedAt.toISOString(),
@@ -47,6 +49,7 @@ export async function listPublicLogs(page: number) {
       .select({
         id: catchLogs.id,
         name: catchLogs.name,
+        placeName: catchLogs.placeName,
         visibility: catchLogs.visibility,
         ownerLabel: catchLogs.ownerLabel,
         updatedAt: catchLogs.updatedAt,
@@ -75,6 +78,7 @@ export async function listOwnerLogs(ownerId: string) {
       .select({
         id: catchLogs.id,
         name: catchLogs.name,
+        placeName: catchLogs.placeName,
         visibility: catchLogs.visibility,
         ownerLabel: catchLogs.ownerLabel,
         updatedAt: catchLogs.updatedAt,

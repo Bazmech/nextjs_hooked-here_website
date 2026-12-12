@@ -4,10 +4,11 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CatchExplorer } from "@/components/catch-explorer";
 import { LoadingBank } from "@/components/loading-bank";
+import { LogPlace } from "@/components/log-place";
 import { auth } from "@clerk/nextjs/server";
 import { clerkConfigured } from "@/lib/clerk-config";
 import { databaseConfigured } from "@/lib/db";
-import { countLabel, formatDate } from "@/lib/format";
+import { countLabel, formatDate, logDescription } from "@/lib/format";
 import { isUuid } from "@/lib/ids";
 import { getLog, listCatches } from "@/lib/queries";
 import type { CatchView } from "@/lib/types";
@@ -35,7 +36,11 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const photos = await listCatches(id);
   return {
     title: log.name,
-    description: `${log.name}. ${countLabel(photos.length, "photograph")} on Hooked Here.`,
+    description: logDescription(
+      log.name,
+      log.placeName,
+      `${countLabel(photos.length, "photograph")} on Hooked Here.`,
+    ),
     openGraph: photos[0] ? { images: [`/media/${photos[0].id}`] } : undefined,
   };
 }
@@ -76,6 +81,7 @@ async function PublicLog({ params }: Params) {
         <div>
           <p className="kicker">Public catch log</p>
           <h1>{log.name}</h1>
+          <LogPlace placeName={log.placeName} websiteUrl={log.websiteUrl} />
           <p className="muted">
             {log.ownerLabel ? `${log.ownerLabel} · ` : ""}
             {countLabel(photos.length, "photograph")} · Updated {formatDate(log.updatedAt)}

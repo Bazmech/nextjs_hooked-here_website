@@ -14,7 +14,14 @@ import { getCatch, getLog, listCatches } from "@/lib/queries";
 import { reportError } from "@/lib/report";
 import { createShareToken } from "@/lib/share";
 import type { ActionState } from "@/lib/types";
-import { cleanName, cleanOptionalText, cleanVisibility, readLocation } from "@/lib/validators";
+import {
+  cleanName,
+  cleanOptionalText,
+  cleanPlaceName,
+  cleanVisibility,
+  cleanWebsiteUrl,
+  readLocation,
+} from "@/lib/validators";
 import { isUuid } from "@/lib/ids";
 
 function refreshLog(id: string, shareToken?: string) {
@@ -108,6 +115,10 @@ export async function updateLog(
   if ("error" in named) return { ok: false, error: named.error };
   const visibility = cleanVisibility(formData.get("visibility"));
   if ("error" in visibility) return { ok: false, error: visibility.error };
+  const place = cleanPlaceName(formData.get("placeName"));
+  if ("error" in place) return { ok: false, error: place.error };
+  const website = cleanWebsiteUrl(formData.get("websiteUrl"));
+  if ("error" in website) return { ok: false, error: website.error };
 
   try {
     const owner = await requireOwner();
@@ -116,6 +127,8 @@ export async function updateLog(
         .update(catchLogs)
         .set({
           name: named.name,
+          placeName: place.placeName,
+          websiteUrl: website.websiteUrl,
           visibility: visibility.visibility,
           ownerLabel: owner.label,
           updatedAt: new Date(),
