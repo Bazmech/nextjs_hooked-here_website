@@ -29,6 +29,7 @@ function refreshLog(id: string, shareToken?: string) {
   revalidatePath(`/catchlog/${id}`);
   revalidatePath("/log");
   revalidatePath(`/log/${id}`);
+  revalidatePath(`/log/${id}/edit`);
   revalidatePath(`/log/${id}/catch`);
   if (shareToken) revalidatePath(`/s/${shareToken}`);
 }
@@ -97,7 +98,7 @@ export async function createLog(
       });
     });
     revalidatePath("/log");
-    redirect(`/log/${id}`);
+    redirect(`/log/${id}/edit`);
   } catch (error) {
     unstable_rethrow(error);
     await reportError(error);
@@ -364,5 +365,5 @@ export async function deleteCatch(formData: FormData) {
     void reportError(error);
   });
   refreshLog(logId, existing.log.shareToken);
-  redirect(`/log/${logId}`);
+  redirect(`/log/${logId}/edit`);
 }

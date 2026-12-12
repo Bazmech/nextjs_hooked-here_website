@@ -23,7 +23,7 @@ export default async function EditCatchPage({ params }: Params) {
   return (
     <div className="page">
       <p className="kicker">
-        <Link href={`/log/${id}`}>{row.log.name}</Link>
+        <Link href={`/log/${id}/edit`}>{row.log.name}</Link>
       </p>
       <h1>{row.catch.title || "Untitled photograph"}</h1>
       <section className="panel" style={{ maxWidth: "46rem" }}>

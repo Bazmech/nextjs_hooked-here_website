@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
+import { LogTiles } from "@/components/log-tiles";
 import { requireOwner } from "@/lib/auth";
 import { databaseConfigured } from "@/lib/db";
-import { countLabel, formatDate } from "@/lib/format";
 import { listOwnerLogs } from "@/lib/queries";
 
 export const metadata: Metadata = {
@@ -42,32 +41,7 @@ export default async function YourLogsPage() {
           <p>Open a log, then add the photographs from the session.</p>
         </section>
       ) : (
-        <ul className="ledger">
-          {logs.map((log) => (
-            <li key={log.id}>
-              <Link className="ledger-row" href={`/log/${log.id}`}>
-                {log.coverId ? (
-                  <span className="thumb">
-                    <Image src={`/media/${log.coverId}`} alt="" fill unoptimized sizes="112px" />
-                  </span>
-                ) : (
-                  <span className="thumb-empty">No photo</span>
-                )}
-                <span>
-                  <h2>{log.name}</h2>
-                  <span className="ledger-meta">
-                    {log.placeName ? `${log.placeName} · ` : ""}
-                    {countLabel(log.catchCount, "photograph")} · {countLabel(log.pinnedCount, "pin")} ·{" "}
-                    {formatDate(log.updatedAt)}
-                  </span>
-                </span>
-                <span className={log.visibility === "public" ? "badge" : "badge badge-private"}>
-                  {log.visibility}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <LogTiles logs={logs} hrefFor={(id) => `/log/${id}`} showVisibility />
       )}
     </div>
   );
