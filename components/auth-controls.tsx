@@ -11,7 +11,9 @@ export function AuthControls() {
       </Show>
       <Show when="signed-in">
         <Link href="/log">Your logs</Link>
-        <UserButton />
+        <span className="nav-account">
+          <UserButton />
+        </span>
       </Show>
     </Suspense>
   );

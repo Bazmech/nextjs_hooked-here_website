@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { AuthControls } from "@/components/auth-controls";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { SiteNav } from "@/components/site-nav";
 import { Wordmark } from "@/components/wordmark";
 import { clerkConfigured } from "@/lib/clerk-config";
 
@@ -13,16 +13,11 @@ export function SiteHeader() {
       </a>
       <div className="header-inner">
         <Wordmark />
-        <nav className="nav-links" aria-label="Primary">
+        <SiteNav>
           <Link href="/spots">Fishing spots</Link>
           <Link href="/catchlog">Catch log</Link>
-          {ready ? (
-            <AuthControls />
-          ) : (
-            <Link href="/sign-in">Sign in</Link>
-          )}
-          <ThemeToggle />
-        </nav>
+          {ready ? <AuthControls /> : <Link href="/sign-in">Sign in</Link>}
+        </SiteNav>
       </div>
     </header>
   );
