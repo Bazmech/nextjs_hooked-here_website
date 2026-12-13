@@ -1723,3 +1723,8 @@ export const fishingSpots: readonly FishingSpot[] = [
     websiteUrl: "https://ddaa.co.uk/southfield-resevoirs/",
   },
 ];
+
+export function fishingSpotCounts(spots: readonly FishingSpot[] = fishingSpots) {
+  const reservoirs = spots.filter((spot) => spot.kind === "reservoir").length;
+  return { fisheries: spots.length - reservoirs, reservoirs };
+}

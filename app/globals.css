@@ -512,6 +512,44 @@ a { color: inherit; }
   box-shadow: 0 0 0 6px color-mix(in srgb, var(--reed) 40%, transparent);
 }
 
+.kicker a { text-decoration: none; }
+.kicker a:hover { color: var(--ink); }
+
+.region-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 22rem));
+  gap: 1rem;
+}
+.region-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.45rem;
+  min-height: 14rem;
+  padding: 1.25rem 1.3rem 1.4rem;
+  border-radius: 22px;
+  text-decoration: none;
+  background:
+    radial-gradient(140px 90px at 85% 12%, color-mix(in srgb, var(--water) 30%, transparent), transparent 70%),
+    color-mix(in srgb, var(--paper-2) 92%, transparent);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.region-card:hover,
+.region-card:focus-visible { border-color: var(--brass); }
+.region-card .kicker { margin: 0; }
+.region-card strong {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  font-weight: 560;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+.region-card span:last-child { color: var(--muted); }
+
 .spots-layout {
   display: grid;
   grid-template-columns: minmax(17rem, 22rem) minmax(0, 1fr);

@@ -14,6 +14,7 @@ import {
   logExportToJson,
   parseExportFormat,
 } from "../lib/export.ts";
+import { fishingRegions } from "../lib/fishing-regions.ts";
 import { fishingSpots } from "../lib/fishing-spots.ts";
 import { logDescription, safeWebsiteUrl, websiteHost } from "../lib/format.ts";
 import { prepareCatchImage } from "../lib/images.ts";
@@ -305,6 +306,8 @@ const poisoned = securityHeaders({
   sentryDsn: "https://publickey@o123.ingest.sentry.io/456\r\nX-Evil: 1",
 });
 assert.equal(poisoned.some((header) => header.key === "Report-To"), false);
+
+assert.equal(fishingRegions.find((region) => region.code === "UK")?.href, "/UK");
 
 const spotIds = new Set(fishingSpots.map((spot) => spot.id));
 assert.equal(spotIds.size, fishingSpots.length);

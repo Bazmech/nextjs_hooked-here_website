@@ -1,64 +1,70 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { cacheLife } from "next/cache";
 import { Suspense } from "react";
-import { SpotsExplorer } from "@/components/spots-explorer";
 import { countLabel } from "@/lib/format";
-import { fishingSpots } from "@/lib/fishing-spots";
+import { fishingRegions } from "@/lib/fishing-regions";
+import { fishingSpotCounts } from "@/lib/fishing-spots";
 
 export const metadata: Metadata = {
   title: "Fishing spots",
-  description:
-    "A map of UK fisheries and reservoirs. Names, notes, and websites where they were written down.",
+  description: "Choose a region to open its map of fisheries and reservoirs.",
 };
 
-async function CachedFishingSpots() {
-  "use cache";
-  // The list is part of the site and rarely changes. max keeps it in the prerendered shell.
-  cacheLife("max");
+const regionCounts = {
+  UK: fishingSpotCounts(),
+} as const;
 
-  const fisheries = fishingSpots.filter((spot) => spot.kind === "fishery").length;
-  const reservoirs = fishingSpots.length - fisheries;
+async function CachedRegions() {
+  "use cache";
+  cacheLife("max");
 
   return (
     <>
       <div className="section-head">
         <div>
-          <p className="kicker">UK</p>
+          <p className="kicker">Maps</p>
           <h1>Fishing spots</h1>
         </div>
-        <p className="muted">
-          {countLabel(fisheries, "fishery", "fisheries")} and {countLabel(reservoirs, "reservoir")}.
-        </p>
+        <p className="lede">Choose a region to open its map.</p>
       </div>
-      <SpotsExplorer spots={fishingSpots} />
+      <ul className="region-grid">
+        {fishingRegions.map((region) => {
+          const counts = regionCounts[region.code];
+          return (
+            <li key={region.code}>
+              <Link className="region-card" href={region.href}>
+                <span className="kicker">{region.code}</span>
+                <strong>{region.name}</strong>
+                <span>
+                  {countLabel(counts.fisheries, "fishery", "fisheries")} and{" "}
+                  {countLabel(counts.reservoirs, "reservoir")}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
     </>
   );
 }
 
-function FishingSpotsFallback() {
+function RegionsFallback() {
   return (
-    <>
-      <div className="section-head">
-        <div>
-          <p className="kicker">UK</p>
-          <h1>Fishing spots</h1>
-        </div>
+    <div className="section-head">
+      <div>
+        <p className="kicker">Maps</p>
+        <h1>Fishing spots</h1>
       </div>
-      <div className="spots-layout" aria-busy="true">
-        <div className="spots-panel" />
-        <div className="spots-map">
-          <div className="map-canvas">Opening the map…</div>
-        </div>
-      </div>
-    </>
+    </div>
   );
 }
 
 export default function FishingSpotsPage() {
   return (
     <div className="page">
-      <Suspense fallback={<FishingSpotsFallback />}>
-        <CachedFishingSpots />
+      <Suspense fallback={<RegionsFallback />}>
+        <CachedRegions />
       </Suspense>
     </div>
   );
