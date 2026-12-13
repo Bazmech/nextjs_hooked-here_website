@@ -17,6 +17,7 @@ import {
 import { logDescription, safeWebsiteUrl, websiteHost } from "../lib/format.ts";
 import { prepareCatchImage } from "../lib/images.ts";
 import { MAX_EDGE } from "../lib/limits.ts";
+import { clerkFrontendApiOrigin, securityHeaders, sentrySecurityReport } from "../lib/security-headers.ts";
 import { cleanPlaceName, cleanWebsiteUrl } from "../lib/validators.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -180,4 +181,102 @@ assert.equal(
   "Spring Ten. A shared catch log on Hooked Here.",
 );
 
-console.log("branch keys, image resize, listing cover, and log export ok");
+const clerkHost = "bright-pike-12.clerk.accounts.dev";
+const clerkKey = `pk_test_${Buffer.from(`${clerkHost}$`).toString("base64").replace(/=+$/, "")}`;
+assert.equal(clerkFrontendApiOrigin(clerkKey), `https://${clerkHost}`);
+assert.equal(clerkFrontendApiOrigin("pk_test_not-valid"), null);
+assert.equal(clerkFrontendApiOrigin("pk_live_@@@"), null);
+assert.equal(clerkFrontendApiOrigin(undefined), null);
+
+const dsn = "https://publickey@o123.ingest.de.sentry.io/456";
+const report = sentrySecurityReport(dsn, { environment: "production", release: "abc123" });
+assert.equal(
+  report?.url,
+  "https://o123.ingest.de.sentry.io/api/456/security/?sentry_key=publickey&sentry_environment=production&sentry_release=abc123",
+);
+assert.equal(report?.origin, "https://o123.ingest.de.sentry.io");
+assert.equal(sentrySecurityReport("http://publickey@o123.ingest.sentry.io/456"), null);
+assert.equal(sentrySecurityReport("https://publickey@o123.ingest.sentry.io/not-a-project"), null);
+assert.equal(sentrySecurityReport("https://bad key@o123.ingest.sentry.io/456"), null);
+assert.equal(
+  sentrySecurityReport(dsn, { environment: "preview/branch", release: "None" })?.url,
+  "https://o123.ingest.de.sentry.io/api/456/security/?sentry_key=publickey",
+);
+
+function directive(policy: string, name: string) {
+  const part = policy.split("; ").find((item) => item === name || item.startsWith(`${name} `));
+  assert.ok(part, name);
+  return part.slice(name.length).trim().split(/\s+/).filter(Boolean);
+}
+
+const production = securityHeaders({
+  nodeEnv: "production",
+  vercelEnv: "production",
+  sentryDsn: dsn,
+  clerkPublishableKey: clerkKey,
+  release: "abc123",
+});
+const policy = production.find((header) => header.key === "Content-Security-Policy-Report-Only")?.value ?? "";
+assert.equal(production.some((header) => header.key === "Content-Security-Policy"), false);
+assert.equal(directive(policy, "script-src").includes("'unsafe-eval'"), false);
+assert.equal(directive(policy, "script-src").includes("https:"), false);
+assert.equal(directive(policy, "script-src").includes("http:"), false);
+assert.ok(directive(policy, "script-src").includes(`https://${clerkHost}`));
+assert.ok(directive(policy, "script-src").includes("'unsafe-inline'"));
+assert.deepEqual(directive(policy, "script-src-attr"), ["'none'"]);
+assert.ok(directive(policy, "connect-src").includes("https://tiles.openfreemap.org"));
+assert.ok(directive(policy, "connect-src").includes("https://*.protect.clerk.com:*"));
+assert.ok(directive(policy, "connect-src").includes("https://o123.ingest.de.sentry.io"));
+assert.ok(directive(policy, "img-src").includes("https://tiles.openfreemap.org"));
+assert.ok(directive(policy, "worker-src").includes("blob:"));
+assert.equal(directive(policy, "frame-ancestors").join(" "), "'none'");
+assert.equal(directive(policy, "object-src").join(" "), "'none'");
+assert.equal(directive(policy, "script-src").includes("https://vercel.live"), false);
+assert.ok(policy.includes(`report-uri ${report?.url}`));
+assert.ok(policy.endsWith("report-to csp-endpoint"));
+assert.equal(
+  production.find((header) => header.key === "Reporting-Endpoints")?.value,
+  `csp-endpoint="${report?.url}"`,
+);
+assert.equal(production.find((header) => header.key === "X-Frame-Options")?.value, "DENY");
+assert.equal(production.find((header) => header.key === "X-Content-Type-Options")?.value, "nosniff");
+assert.equal(
+  production.find((header) => header.key === "Referrer-Policy")?.value,
+  "strict-origin-when-cross-origin",
+);
+assert.equal(
+  production.find((header) => header.key === "Strict-Transport-Security")?.value,
+  "max-age=63072000; includeSubDomains; preload",
+);
+assert.match(
+  production.find((header) => header.key === "Permissions-Policy")?.value ?? "",
+  /camera=\(\).*microphone=\(\).*geolocation=\(\)/,
+);
+for (const header of production) assert.equal(/[\r\n]/.test(header.value), false);
+
+const development = securityHeaders({ nodeEnv: "development", sentryDsn: dsn, clerkPublishableKey: clerkKey });
+const devPolicy =
+  development.find((header) => header.key === "Content-Security-Policy-Report-Only")?.value ?? "";
+assert.ok(directive(devPolicy, "script-src").includes("'unsafe-eval'"));
+assert.ok(directive(devPolicy, "script-src").includes("https://va.vercel-scripts.com"));
+assert.equal(
+  development.some((header) => header.key === "Strict-Transport-Security"),
+  false,
+);
+
+const preview = securityHeaders({ nodeEnv: "production", vercelEnv: "preview", clerkPublishableKey: clerkKey });
+const previewPolicy =
+  preview.find((header) => header.key === "Content-Security-Policy-Report-Only")?.value ?? "";
+assert.ok(directive(previewPolicy, "script-src").includes("https://vercel.live"));
+assert.ok(directive(previewPolicy, "connect-src").includes("wss://ws-us3.pusher.com"));
+assert.ok(directive(previewPolicy, "font-src").includes("https://assets.vercel.com"));
+assert.equal(previewPolicy.includes("report-uri"), false);
+assert.equal(preview.some((header) => header.key === "Report-To"), false);
+
+const poisoned = securityHeaders({
+  nodeEnv: "production",
+  sentryDsn: "https://publickey@o123.ingest.sentry.io/456\r\nX-Evil: 1",
+});
+assert.equal(poisoned.some((header) => header.key === "Report-To"), false);
+
+console.log("branch keys, image resize, listing cover, log export, and security headers ok");
