@@ -17,6 +17,7 @@ import {
 import { logDescription, safeWebsiteUrl, websiteHost } from "../lib/format.ts";
 import { prepareCatchImage } from "../lib/images.ts";
 import { MAX_EDGE } from "../lib/limits.ts";
+import { publicCatchLogTag, publicListingMembershipChanged } from "../lib/public-catch-log.ts";
 import { clerkFrontendApiOrigin, securityHeaders, sentrySecurityReport } from "../lib/security-headers.ts";
 import { cleanPlaceName, cleanWebsiteUrl } from "../lib/validators.ts";
 
@@ -181,6 +182,19 @@ assert.equal(
   "Spring Ten. A shared catch log on Hooked Here.",
 );
 
+assert.equal(publicCatchLogTag("production"), "public-catch-log-production");
+assert.equal(
+  publicCatchLogTag("preview/feature-my-branch"),
+  "public-catch-log-preview-feature-my-branch",
+);
+assert.equal(publicListingMembershipChanged("private", "public"), true);
+assert.equal(publicListingMembershipChanged("public", "private"), true);
+assert.equal(publicListingMembershipChanged("public", "public"), false);
+assert.equal(publicListingMembershipChanged("private", "private"), false);
+assert.equal(publicListingMembershipChanged("public", null), true);
+assert.equal(publicListingMembershipChanged("private", null), false);
+assert.equal(publicListingMembershipChanged(undefined, "private"), false);
+
 const clerkHost = "bright-pike-12.clerk.accounts.dev";
 const clerkKey = `pk_test_${Buffer.from(`${clerkHost}$`).toString("base64").replace(/=+$/, "")}`;
 assert.equal(clerkFrontendApiOrigin(clerkKey), `https://${clerkHost}`);
@@ -279,4 +293,6 @@ const poisoned = securityHeaders({
 });
 assert.equal(poisoned.some((header) => header.key === "Report-To"), false);
 
-console.log("branch keys, image resize, listing cover, log export, and security headers ok");
+console.log(
+  "branch keys, image resize, listing cover, log export, security headers, and public listing ok",
+);

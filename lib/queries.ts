@@ -33,8 +33,7 @@ function toCard(row: {
   };
 }
 
-export async function listPublicLogs(page: number) {
-  const branchKey = getBranchKey();
+export async function listPublicLogs(page: number, branchKey = getBranchKey()) {
   const requested = Math.min(Math.max(page, 1), 1000);
   return withDb(async (db) => {
     const where = and(eq(catchLogs.branchKey, branchKey), eq(catchLogs.visibility, "public"));

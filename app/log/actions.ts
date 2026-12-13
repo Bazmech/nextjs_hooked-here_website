@@ -2,15 +2,17 @@
 
 import { randomUUID } from "node:crypto";
 import { and, eq } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect, unstable_rethrow } from "next/navigation";
 import { catches, catchLogs } from "@/db/schema";
 import { requireOwner } from "@/lib/auth";
 import { catchImagePath, removeCatchImages, storeCatchImage } from "@/lib/blob";
+import { getBranchKey } from "@/lib/branch";
 import { withDb } from "@/lib/db";
 import { prepareCatchImage, type PreparedImage } from "@/lib/images";
 import { MAX_UPLOAD_BYTES } from "@/lib/limits";
 import { getCatch, getLog, listCatches } from "@/lib/queries";
+import { publicCatchLogTag, publicListingMembershipChanged } from "@/lib/public-catch-log";
 import { reportError } from "@/lib/report";
 import { createShareToken } from "@/lib/share";
 import type { ActionState } from "@/lib/types";
@@ -25,13 +27,17 @@ import {
 import { isUuid } from "@/lib/ids";
 
 function refreshLog(id: string, shareToken?: string) {
-  revalidatePath("/catchlog");
   revalidatePath(`/catchlog/${id}`);
   revalidatePath("/log");
   revalidatePath(`/log/${id}`);
   revalidatePath(`/log/${id}/edit`);
   revalidatePath(`/log/${id}/catch`);
   if (shareToken) revalidatePath(`/s/${shareToken}`);
+}
+
+function refreshPublicListing() {
+  updateTag(publicCatchLogTag(getBranchKey()));
+  revalidatePath("/catchlog");
 }
 
 function saveFailureMessage(error: unknown) {
@@ -123,6 +129,7 @@ export async function updateLog(
 
   try {
     const owner = await requireOwner();
+    const before = await getLog(logId);
     const updated = await withDb(async (db) => {
       return db
         .update(catchLogs)
@@ -145,6 +152,9 @@ export async function updateLog(
     });
     if (updated.length === 0) return { ok: false, error: "That log could not be found." };
     refreshLog(logId, updated[0]?.shareToken);
+    if (publicListingMembershipChanged(before?.visibility, visibility.visibility)) {
+      refreshPublicListing();
+    }
     return { ok: true, nonce: Date.now() };
   } catch (error) {
     unstable_rethrow(error);
@@ -198,6 +208,7 @@ export async function deleteLog(formData: FormData) {
     void reportError(error);
   });
   refreshLog(logId, log.shareToken);
+  if (publicListingMembershipChanged(log.visibility, null)) refreshPublicListing();
   redirect("/log");
 }
 
