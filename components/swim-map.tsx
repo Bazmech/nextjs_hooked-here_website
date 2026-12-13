@@ -15,6 +15,7 @@ export type MapPoint = {
   latitude: number;
   longitude: number;
   title: string | null;
+  imageUrl?: string;
 };
 
 const UK = { latitude: 52.8, longitude: -1.5 };
@@ -36,6 +37,42 @@ function readTheme(): "light" | "dark" {
 }
 
 type LeafletLibrary = typeof import("leaflet");
+
+function safeImageSrc(url: string | undefined) {
+  if (!url || !url.startsWith("/") || url.startsWith("//") || url.startsWith("/\\")) return null;
+  return url;
+}
+
+function pinLabel(point: MapPoint, onOpen: (id: string) => void) {
+  const body = document.createElement("div");
+  body.className = "pin-label-body";
+  const label = point.title?.trim() || "Untitled photograph";
+  const src = safeImageSrc(point.imageUrl);
+  if (src) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "pin-thumb";
+    button.setAttribute("aria-label", `Open ${label}`);
+    button.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      onOpen(point.id);
+    });
+    // Leaflet inserts this node itself, so it stays a plain image.
+    const img = document.createElement("img");
+    img.src = src;
+    img.alt = "";
+    img.width = 168;
+    img.height = 112;
+    button.append(img);
+    body.append(button);
+  }
+  const title = document.createElement("p");
+  title.className = "pin-label-title";
+  title.textContent = label;
+  body.append(title);
+  return body;
+}
 
 function pointFrameKey(points: MapPoint[]) {
   return points
@@ -84,6 +121,7 @@ export default function SwimMap({
   onChange,
   selectedId = null,
   onSelect,
+  onOpenImage,
 }: {
   mode: "pick" | "show";
   points?: MapPoint[];
@@ -91,29 +129,34 @@ export default function SwimMap({
   onChange?: (value: { latitude: number; longitude: number }) => void;
   selectedId?: string | null;
   onSelect?: (id: string) => void;
+  onOpenImage?: (id: string) => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletMap | null>(null);
   const tileRef = useRef<Layer | null>(null);
   const markersRef = useRef<Marker[]>([]);
+  const markersByIdRef = useRef<Map<string, Marker>>(new Map());
   const framedKeyRef = useRef<string | null>(null);
   const seenSelectionRef = useRef<string | null>(null);
   const pointsRef = useRef(points);
   const selectedIdRef = useRef(selectedId);
   const onChangeRef = useRef(onChange);
   const onSelectRef = useRef(onSelect);
+  const onOpenImageRef = useRef(onOpenImage);
   const [ready, setReady] = useState(0);
 
   useEffect(() => {
     onChangeRef.current = onChange;
     onSelectRef.current = onSelect;
+    onOpenImageRef.current = onOpenImage;
     pointsRef.current = points;
     selectedIdRef.current = selectedId;
-  }, [onChange, onSelect, points, selectedId]);
+  }, [onChange, onSelect, onOpenImage, points, selectedId]);
 
   useEffect(() => {
     const hostEl = host.current;
     if (!hostEl) return;
+    const markersById = markersByIdRef.current;
     let cancelled = false;
     let observer: MutationObserver | null = null;
     let fitTimer = 0;
@@ -181,6 +224,7 @@ export default function SwimMap({
       mapRef.current = null;
       tileRef.current = null;
       markersRef.current = [];
+      markersById.clear();
       framedKeyRef.current = null;
       seenSelectionRef.current = null;
     };
@@ -196,6 +240,7 @@ export default function SwimMap({
       if (cancelled || mapRef.current !== map) return;
       markersRef.current.forEach((marker) => marker.remove());
       markersRef.current = [];
+      markersByIdRef.current.clear();
       map.off("click");
 
       const icon = (selected: boolean) =>
@@ -204,6 +249,7 @@ export default function SwimMap({
           html: `<span class="swim-pin${selected ? " is-selected" : ""}"></span>`,
           iconSize: [18, 18],
           iconAnchor: [9, 9],
+          popupAnchor: [0, -12],
         });
 
       if (mode === "pick") {
@@ -231,31 +277,72 @@ export default function SwimMap({
       }
 
       points.forEach((point) => {
+        const name = point.title?.trim() || "Catch photograph";
         const marker = L.marker([point.latitude, point.longitude], {
-          icon: icon(point.id === selectedId),
+          icon: icon(point.id === selectedIdRef.current),
           keyboard: true,
-          alt: point.title || "Catch photograph",
+          alt: name,
         }).addTo(map);
-        marker.bindPopup(point.title || "Untitled photograph");
-        marker.on("click", () => onSelectRef.current?.(point.id));
+        marker.getElement()?.setAttribute("aria-label", name);
+        marker.bindPopup(() => pinLabel(point, (id) => onOpenImageRef.current?.(id)), {
+          className: "pin-label",
+          closeButton: false,
+          autoPan: true,
+          autoPanPadding: [28, 28],
+          maxWidth: 220,
+          minWidth: 168,
+        });
+        marker.on("popupopen", () => onSelectRef.current?.(point.id));
         markersRef.current.push(marker);
+        markersByIdRef.current.set(point.id, marker);
       });
 
       const frameKey = pointFrameKey(points);
-      const selected = points.find((point) => point.id === selectedId);
       if (points.length > 0 && framedKeyRef.current !== frameKey) {
         const apply = () => {
           if (cancelled || mapRef.current !== map || framedKeyRef.current === frameKey) return;
           if (!frameLogPins(map, L, points)) return;
           framedKeyRef.current = frameKey;
-          seenSelectionRef.current = selectedId;
+          seenSelectionRef.current = selectedIdRef.current;
         };
         apply();
         if (framedKeyRef.current !== frameKey) retry = window.setTimeout(apply, 60);
-      } else if (
+      }
+      if (framedKeyRef.current === frameKey) seenSelectionRef.current = selectedIdRef.current;
+    });
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(retry);
+    };
+  }, [mode, points, ready, value]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || ready === 0 || mode !== "show") return;
+    let cancelled = false;
+
+    void import("leaflet").then((L) => {
+      if (cancelled || mapRef.current !== map) return;
+      for (const [id, marker] of markersByIdRef.current) {
+        marker.getElement()?.querySelector(".swim-pin")?.classList.toggle("is-selected", id === selectedId);
+      }
+      const openId =
+        [...markersByIdRef.current.entries()].find(([, marker]) => marker.isPopupOpen())?.[0] ?? null;
+      // A pin click opens the label before this runs. Leave that label up.
+      // Selecting a photograph from the grid closes a label for a different pin.
+      if (openId && openId !== selectedId) map.closePopup();
+
+      const currentPoints = pointsRef.current;
+      const frameKey = pointFrameKey(currentPoints);
+      const selected = currentPoints.find((point) => point.id === selectedId);
+      const labelIsOpen = openId === selectedId && openId != null;
+      if (
+        !labelIsOpen &&
         selected &&
+        framedKeyRef.current === frameKey &&
         seenSelectionRef.current !== selected.id &&
-        centersWithoutClipping(map, L, points, selected)
+        centersWithoutClipping(map, L, currentPoints, selected)
       ) {
         map.panTo([selected.latitude, selected.longitude], { animate: false });
       }
@@ -264,9 +351,8 @@ export default function SwimMap({
 
     return () => {
       cancelled = true;
-      window.clearTimeout(retry);
     };
-  }, [mode, points, ready, selectedId, value]);
+  }, [mode, ready, selectedId]);
 
   return <div ref={host} className="map-canvas" />;
 }

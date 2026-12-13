@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useMemo, useState } from "react";
+import { PhotoDialog } from "@/components/photo-dialog";
 import type { CatchView } from "@/lib/types";
 import { formatDateTime } from "@/lib/format";
 
@@ -16,20 +17,26 @@ export function CatchExplorer({ catches }: { catches: CatchView[] }) {
     () =>
       catches.flatMap((item) =>
         item.latitude != null && item.longitude != null
-          ? [{ id: item.id, latitude: item.latitude, longitude: item.longitude, title: item.title }]
+          ? [
+              {
+                id: item.id,
+                latitude: item.latitude,
+                longitude: item.longitude,
+                title: item.title,
+                imageUrl: item.imageUrl,
+              },
+            ]
           : [],
       ),
     [catches],
   );
   const [selectedId, setSelectedId] = useState<string | null>(pinned[0]?.id ?? null);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const openCatch = catches.find((item) => item.id === openId) ?? null;
 
-  function selectFromMap(id: string) {
+  function openPhoto(id: string) {
     setSelectedId(id);
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    document.getElementById(`catch-${id}`)?.scrollIntoView({
-      behavior: reduce ? "auto" : "smooth",
-      block: "nearest",
-    });
+    setOpenId(id);
   }
 
   return (
@@ -40,7 +47,8 @@ export function CatchExplorer({ catches }: { catches: CatchView[] }) {
             mode="show"
             points={pinned}
             selectedId={selectedId}
-            onSelect={selectFromMap}
+            onSelect={setSelectedId}
+            onOpenImage={openPhoto}
           />
         </div>
       ) : (
@@ -56,7 +64,9 @@ export function CatchExplorer({ catches }: { catches: CatchView[] }) {
             <button
               type="button"
               className="photo-select"
-              onClick={() => setSelectedId(item.id)}
+              aria-haspopup="dialog"
+              aria-label={item.title?.trim() ? `View ${item.title.trim()}` : "View photograph"}
+              onClick={() => openPhoto(item.id)}
             >
               <span className="photo-frame">
                 <Image
@@ -85,6 +95,7 @@ export function CatchExplorer({ catches }: { catches: CatchView[] }) {
           </article>
         ))}
       </div>
+      <PhotoDialog item={openCatch} onClose={() => setOpenId(null)} />
     </div>
   );
 }

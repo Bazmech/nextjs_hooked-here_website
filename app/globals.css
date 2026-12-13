@@ -492,7 +492,7 @@ a { color: inherit; }
 }
 .map-canvas { height: 100%; min-height: 280px; width: 100%; background: var(--reed-2); }
 .leaflet-container { font-family: inherit; z-index: 0; height: 100%; width: 100%; background: var(--reed-2); }
-.swim-pin-wrap { background: transparent; border: 0; }
+.swim-pin-wrap { background: transparent; border: 0; cursor: pointer; }
 .swim-pin {
   display: block;
   width: 18px;
@@ -505,6 +505,43 @@ a { color: inherit; }
 .swim-pin.is-selected {
   background: var(--reed);
   box-shadow: 0 0 0 6px color-mix(in srgb, var(--reed) 40%, transparent);
+}
+.pin-label .leaflet-popup-content-wrapper {
+  background: var(--paper-2);
+  color: var(--ink);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  padding: 0;
+}
+.pin-label .leaflet-popup-tip { background: var(--paper-2); }
+.pin-label .leaflet-popup-content {
+  margin: 0.4rem;
+  line-height: 1.3;
+}
+.pin-label-body { width: 168px; }
+.pin-thumb {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--reed-2);
+  cursor: pointer;
+}
+.pin-thumb img {
+  display: block;
+  width: 100%;
+  height: 112px;
+  object-fit: cover;
+}
+.pin-label-title {
+  margin: 0.4rem 0.15rem 0.1rem;
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 .photo-grid, .tile-grid {
@@ -604,6 +641,47 @@ a { color: inherit; }
   text-align: left;
   color: inherit;
 }
+.photo-dialog {
+  width: fit-content;
+  max-width: min(68rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--paper-2);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+.photo-dialog-sheet {
+  width: min(64rem, calc(100vw - 4.5rem), calc(min(72dvh, 40rem) * 4 / 3));
+}
+.photo-dialog::backdrop {
+  background: color-mix(in srgb, var(--ink) 55%, transparent);
+}
+.photo-dialog-bar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.7rem;
+}
+.photo-dialog-bar h2 {
+  margin: 0;
+  min-width: 0;
+  font-size: clamp(1.35rem, 2vw, 1.8rem);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.photo-dialog-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 16px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--water) 16%, var(--paper));
+}
+.photo-dialog-frame img { object-fit: contain; }
 
 .log-title-row {
   display: flex;
