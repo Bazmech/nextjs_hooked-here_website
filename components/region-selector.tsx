@@ -1,21 +1,14 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { cacheLife } from "next/cache";
-import { Suspense } from "react";
 import { countLabel } from "@/lib/format";
 import { fishingRegions } from "@/lib/fishing-regions";
 import { fishingSpotCounts } from "@/lib/fishing-spots";
-
-export const metadata: Metadata = {
-  title: "Fishing spots",
-  description: "Choose a region to open its map of fisheries and reservoirs.",
-};
 
 const regionCounts = {
   UK: fishingSpotCounts(),
 } as const;
 
-async function CachedRegions() {
+export async function RegionSelector() {
   "use cache";
   cacheLife("max");
 
@@ -49,23 +42,13 @@ async function CachedRegions() {
   );
 }
 
-function RegionsFallback() {
+export function RegionSelectorFallback() {
   return (
     <div className="section-head">
       <div>
         <p className="kicker">Maps</p>
         <h1>Fishing spots</h1>
       </div>
-    </div>
-  );
-}
-
-export default function FishingSpotsPage() {
-  return (
-    <div className="page">
-      <Suspense fallback={<RegionsFallback />}>
-        <CachedRegions />
-      </Suspense>
     </div>
   );
 }

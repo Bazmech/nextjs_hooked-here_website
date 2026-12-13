@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { cacheLife } from "next/cache";
 import { Suspense } from "react";
+import { RegionOverlay } from "@/components/region-overlay";
 import { SpotsExplorer } from "@/components/spots-explorer";
 import { countLabel } from "@/lib/format";
 import { fishingSpotCounts, fishingSpots } from "@/lib/fishing-spots";
@@ -26,11 +27,16 @@ async function CachedUkSpots() {
           <p className="kicker">
             <Link href="/spots">Fishing spots</Link>
           </p>
-          <h1>United Kingdom</h1>
+          <h1 id="region-sheet-title">United Kingdom</h1>
         </div>
-        <p className="muted">
-          {countLabel(fisheries, "fishery", "fisheries")} and {countLabel(reservoirs, "reservoir")}.
-        </p>
+        <div className="region-sheet-actions">
+          <p className="muted">
+            {countLabel(fisheries, "fishery", "fisheries")} and {countLabel(reservoirs, "reservoir")}.
+          </p>
+          <Link className="btn btn-quiet btn-small" href="/spots">
+            Close
+          </Link>
+        </div>
       </div>
       <SpotsExplorer spots={fishingSpots} />
     </>
@@ -43,7 +49,7 @@ function UkSpotsFallback() {
       <div className="section-head">
         <div>
           <p className="kicker">Fishing spots</p>
-          <h1>United Kingdom</h1>
+          <h1 id="region-sheet-title">United Kingdom</h1>
         </div>
       </div>
       <div className="spots-layout" aria-busy="true">
@@ -58,10 +64,10 @@ function UkSpotsFallback() {
 
 export default function UkSpotsPage() {
   return (
-    <div className="page">
+    <RegionOverlay>
       <Suspense fallback={<UkSpotsFallback />}>
         <CachedUkSpots />
       </Suspense>
-    </div>
+    </RegionOverlay>
   );
 }

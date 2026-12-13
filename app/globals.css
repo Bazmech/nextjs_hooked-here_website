@@ -550,6 +550,77 @@ a { color: inherit; }
 }
 .region-card span:last-child { color: var(--muted); }
 
+.region-overlay {
+  position: fixed;
+  z-index: 15;
+  inset: 0;
+  display: grid;
+  padding: 5.25rem 1rem 1rem;
+}
+.region-overlay-dismiss {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  background: color-mix(in srgb, var(--ink) 42%, transparent);
+  cursor: pointer;
+}
+.region-sheet {
+  position: relative;
+  z-index: 1;
+  width: min(1120px, 100%);
+  margin-inline: auto;
+  max-height: 100%;
+  overflow: auto;
+  border-radius: 28px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  padding: 0.35rem 1.15rem 1.2rem;
+}
+.region-sheet:focus { outline: none; }
+.region-sheet .section-head { margin-top: 0.85rem; }
+.region-sheet .section-head h1 { font-size: clamp(2rem, 4vw, 3.2rem); }
+.region-sheet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+.region-sheet-actions p { margin: 0; }
+.region-sheet .spots-layout,
+.region-sheet .spots-panel,
+.region-sheet .spots-map,
+.region-sheet .spots-map .map-canvas {
+  min-height: min(58vh, 620px);
+  max-height: min(58vh, 620px);
+}
+
+@media (max-width: 860px) {
+  .region-overlay { padding: 8.25rem 0.6rem 0.6rem; }
+  .region-sheet { padding-inline: 0.75rem; }
+  .region-sheet .section-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.65rem;
+  }
+  .region-sheet-actions { justify-content: space-between; }
+  .region-sheet .spots-layout {
+    min-height: 0;
+    max-height: none;
+  }
+  .region-sheet .spots-panel {
+    min-height: 0;
+    max-height: 14rem;
+  }
+  .region-sheet .spots-map,
+  .region-sheet .spots-map .map-canvas {
+    min-height: 48vh;
+    max-height: none;
+  }
+}
+
 .spots-layout {
   display: grid;
   grid-template-columns: minmax(17rem, 22rem) minmax(0, 1fr);
