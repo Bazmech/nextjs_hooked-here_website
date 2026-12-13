@@ -29,6 +29,15 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async redirects() {
+    return [
+      {
+        source: "/UK",
+        destination: "/spots/uk",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {
