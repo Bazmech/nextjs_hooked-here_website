@@ -231,12 +231,13 @@ export default function SwimMap({
       }
 
       points.forEach((point) => {
+        const title = point.title?.trim() || "";
         const marker = L.marker([point.latitude, point.longitude], {
           icon: icon(point.id === selectedId),
           keyboard: true,
-          alt: point.title || "Catch photograph",
+          alt: title || "Catch photograph",
         }).addTo(map);
-        marker.bindPopup(point.title || "Untitled photograph");
+        if (title) marker.bindPopup(title);
         marker.on("click", () => onSelectRef.current?.(point.id));
         markersRef.current.push(marker);
       });
