@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import { cacheLife, cacheTag } from "next/cache";
 import { Suspense } from "react";
 import { LogTiles } from "@/components/log-tiles";
 import { LoadingBank } from "@/components/loading-bank";
 import { Pagination } from "@/components/pagination";
+import { getBranchKey } from "@/lib/branch";
 import { databaseConfigured } from "@/lib/db";
+import { publicCatchLogTag } from "@/lib/public-catch-log";
 import { listPublicLogs } from "@/lib/queries";
 
 export const metadata: Metadata = {
@@ -33,7 +36,17 @@ async function CatchLogList({
     );
   }
 
-  const result = await listPublicLogs(parsePage(params.page));
+  return (
+    <CachedPublicLogs page={parsePage(params.page)} branchKey={getBranchKey()} />
+  );
+}
+
+async function CachedPublicLogs({ page, branchKey }: { page: number; branchKey: string }) {
+  "use cache: remote";
+  cacheLife("max");
+  cacheTag(publicCatchLogTag(branchKey));
+
+  const result = await listPublicLogs(page, branchKey);
   return (
     <>
       {result.logs.length === 0 ? (
