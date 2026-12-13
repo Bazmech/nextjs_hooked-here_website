@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { CatchForm } from "@/components/catch-form";
 import { ConfirmButton } from "@/components/confirm-button";
 import { LogActions } from "@/components/log-actions";
+import { LogImageButton } from "@/components/log-image-button";
 import { LogPlace } from "@/components/log-place";
 import { LogSettings } from "@/components/log-settings";
 import { deleteCatch, deleteLog } from "@/app/log/actions";
@@ -80,41 +81,52 @@ export default async function EditLogPage({ params }: Params) {
         {photos.length === 0 ? (
           <p className="muted">None yet.</p>
         ) : (
-          <ul className="ledger">
-            {photos.map((photo) => (
-              <li key={photo.id}>
-                <div className="ledger-row">
-                  <span className="thumb">
-                    <Image src={`/media/${photo.id}`} alt="" fill unoptimized sizes="112px" />
-                  </span>
-                  <span>
-                    <h2 style={{ fontSize: "1.4rem" }}>{photo.title || "Untitled photograph"}</h2>
-                    <span className="ledger-meta">
-                      {photo.latitude != null ? "Pinned" : "No pin"} · {formatDate(photo.createdAt)}
-                    </span>
-                  </span>
-                  <span className="row-actions">
-                    <Link className="btn btn-quiet btn-small" href={`/log/${log.id}/catch/${photo.id}`}>
-                      Edit
-                    </Link>
-                    <form action={deleteCatch}>
-                      <input type="hidden" name="logId" value={log.id} />
-                      <input type="hidden" name="catchId" value={photo.id} />
-                      <ConfirmButton
-                        title={
-                          photo.title ? `Delete “${photo.title}”?` : "Delete this photograph?"
-                        }
-                        message="This removes the photograph from the log."
-                        confirm="Delete it"
-                      >
-                        Delete
-                      </ConfirmButton>
-                    </form>
-                  </span>
-                </div>
-              </li>
-            ))}
-          </ul>
+          <>
+            <p className="muted">
+              Set one photograph as the log image. Listings show that photograph, and only one can
+              be set at a time. With none set, listings show the first photograph.
+            </p>
+            <ul className="ledger">
+              {photos.map((photo) => {
+                const isLogImage = log.coverCatchId === photo.id;
+                return (
+                  <li key={photo.id}>
+                    <div className="ledger-row">
+                      <span className="thumb">
+                        <Image src={`/media/${photo.id}`} alt="" fill unoptimized sizes="112px" />
+                      </span>
+                      <span className="photo-summary">
+                        <h2 style={{ fontSize: "1.4rem" }}>{photo.title || "Untitled photograph"}</h2>
+                        {isLogImage ? <span className="badge badge-cover">Log image</span> : null}
+                        <span className="ledger-meta">
+                          {photo.latitude != null ? "Pinned" : "No pin"} · {formatDate(photo.createdAt)}
+                        </span>
+                      </span>
+                      <span className="row-actions">
+                        <LogImageButton logId={log.id} catchId={photo.id} isLogImage={isLogImage} />
+                        <Link className="btn btn-quiet btn-small" href={`/log/${log.id}/catch/${photo.id}`}>
+                          Edit
+                        </Link>
+                        <form action={deleteCatch}>
+                          <input type="hidden" name="logId" value={log.id} />
+                          <input type="hidden" name="catchId" value={photo.id} />
+                          <ConfirmButton
+                            title={
+                              photo.title ? `Delete “${photo.title}”?` : "Delete this photograph?"
+                            }
+                            message="This removes the photograph from the log."
+                            confirm="Delete it"
+                          >
+                            Delete
+                          </ConfirmButton>
+                        </form>
+                      </span>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
         )}
       </section>
       <section className="panel danger-zone">

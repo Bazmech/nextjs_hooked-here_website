@@ -98,7 +98,12 @@ assert.equal(
   listing.includes(`order by "catches"."created_at" asc, "catches"."id" asc limit 1`),
   true,
 );
-assert.equal(listing.split(`"catches"."log_id" = "catch_logs"."id"`).length - 1, 3);
+assert.equal(
+  listing.includes(`"catches"."id" = "catch_logs"."cover_catch_id"`),
+  true,
+);
+assert.equal(listing.includes("coalesce("), true);
+assert.equal(listing.split(`"catches"."log_id" = "catch_logs"."id"`).length - 1, 4);
 
 const exportedAt = new Date("2026-03-12T10:00:00.000Z");
 const sampleLog = {

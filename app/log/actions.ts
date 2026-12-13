@@ -153,6 +153,40 @@ export async function updateLog(
   }
 }
 
+export async function setLogImage(formData: FormData) {
+  const logId = String(formData.get("logId") ?? "");
+  const rawCatchId = String(formData.get("catchId") ?? "");
+  if (!isUuid(logId)) return;
+  const clearing = rawCatchId.length === 0;
+  if (!clearing && !isUuid(rawCatchId)) return;
+
+  const owner = await requireOwner();
+  const log = await getLog(logId);
+  if (!log || log.ownerId !== owner.userId) return;
+
+  const nextCover = clearing ? null : rawCatchId;
+  if (log.coverCatchId === nextCover) return;
+
+  if (nextCover) {
+    const existing = await getCatch(nextCover);
+    if (!existing || existing.log.id !== logId || existing.log.ownerId !== owner.userId) return;
+  }
+
+  await withDb(async (db) => {
+    await db
+      .update(catchLogs)
+      .set({ coverCatchId: nextCover, updatedAt: new Date() })
+      .where(
+        and(
+          eq(catchLogs.id, logId),
+          eq(catchLogs.branchKey, owner.branchKey),
+          eq(catchLogs.ownerId, owner.userId),
+        ),
+      );
+  });
+  refreshLog(logId, log.shareToken);
+}
+
 export async function rotateShare(formData: FormData) {
   const logId = String(formData.get("logId") ?? "");
   if (!isUuid(logId)) return;
@@ -358,7 +392,10 @@ export async function deleteCatch(formData: FormData) {
       );
     await db
       .update(catchLogs)
-      .set({ updatedAt: new Date() })
+      .set({
+        updatedAt: new Date(),
+        ...(existing.log.coverCatchId === catchId ? { coverCatchId: null } : {}),
+      })
       .where(eq(catchLogs.id, logId));
   });
   await removeCatchImages([existing.catch.imagePathname]).catch((error) => {

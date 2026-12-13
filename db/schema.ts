@@ -19,6 +19,7 @@ export const catchLogs = pgTable(
     placeName: text("place_name"),
     websiteUrl: text("website_url"),
     visibility: text("visibility").$type<"private" | "public">().notNull().default("private"),
+    coverCatchId: uuid("cover_catch_id"),
     shareToken: text("share_token").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
