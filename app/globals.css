@@ -592,6 +592,212 @@ a { color: inherit; }
   overflow-wrap: anywhere;
 }
 
+.kicker a { text-decoration: none; }
+.kicker a:hover { color: var(--ink); }
+
+.region-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 22rem));
+  gap: 1rem;
+}
+.region-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.45rem;
+  min-height: 14rem;
+  padding: 1.25rem 1.3rem 1.4rem;
+  border-radius: 22px;
+  text-decoration: none;
+  background:
+    radial-gradient(140px 90px at 85% 12%, color-mix(in srgb, var(--water) 30%, transparent), transparent 70%),
+    color-mix(in srgb, var(--paper-2) 92%, transparent);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.region-card:hover,
+.region-card:focus-visible { border-color: var(--brass); }
+.region-card .kicker { margin: 0; }
+.region-card strong {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  font-weight: 560;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+.region-card span:last-child { color: var(--muted); }
+
+.region-overlay {
+  position: fixed;
+  z-index: 15;
+  inset: 0;
+  display: grid;
+  padding: 5.25rem 1rem 1rem;
+}
+.region-overlay-dismiss {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  background: color-mix(in srgb, var(--ink) 42%, transparent);
+  cursor: pointer;
+}
+.region-sheet {
+  position: relative;
+  z-index: 1;
+  width: min(1120px, 100%);
+  margin-inline: auto;
+  max-height: 100%;
+  overflow: auto;
+  border-radius: 28px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  padding: 0.35rem 1.15rem 1.2rem;
+}
+.region-sheet:focus { outline: none; }
+.region-sheet .section-head { margin-top: 0.85rem; }
+.region-sheet .section-head h1 { font-size: clamp(2rem, 4vw, 3.2rem); }
+.region-sheet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+.region-sheet-actions p { margin: 0; }
+.region-sheet .spots-layout,
+.region-sheet .spots-panel,
+.region-sheet .spots-map,
+.region-sheet .spots-map .map-canvas {
+  min-height: min(58vh, 620px);
+  max-height: min(58vh, 620px);
+}
+
+@media (max-width: 860px) {
+  .region-overlay { padding: 8.25rem 0.6rem 0.6rem; }
+  .region-sheet { padding-inline: 0.75rem; }
+  .region-sheet .section-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.65rem;
+  }
+  .region-sheet-actions { justify-content: space-between; }
+  .region-sheet .spots-layout {
+    min-height: 0;
+    max-height: none;
+  }
+  .region-sheet .spots-panel {
+    min-height: 0;
+    max-height: 14rem;
+  }
+  .region-sheet .spots-map,
+  .region-sheet .spots-map .map-canvas {
+    min-height: 48vh;
+    max-height: none;
+  }
+}
+
+.spots-layout {
+  display: grid;
+  grid-template-columns: minmax(17rem, 22rem) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: stretch;
+  min-height: min(72vh, 760px);
+}
+.spots-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: min(72vh, 760px);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--paper-2) 92%, transparent);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.spots-panel-head { padding: 0.9rem 0.9rem 0.35rem; }
+.spots-count { margin: 0.55rem 0 0; color: var(--muted); font-size: 0.88rem; }
+.spots-detail {
+  margin: 0.2rem 0.9rem 0.55rem;
+  padding: 0.75rem 0.85rem 0.85rem;
+  border-radius: 16px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.spots-detail h2 { margin: 0; font-size: 1.35rem; line-height: 1.15; }
+.spots-detail .badge { margin-top: 0.45rem; }
+.spots-detail p { margin: 0.4rem 0 0; color: var(--muted); }
+.spots-detail .btn { margin-top: 0.75rem; }
+.spots-scroll {
+  list-style: none;
+  margin: 0;
+  padding: 0.15rem 0.45rem 0.7rem;
+  overflow: auto;
+  min-height: 0;
+}
+.spots-empty { margin: 0.4rem 0.9rem 0.9rem; color: var(--muted); }
+.spot-row {
+  display: flex;
+  width: 100%;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.48rem 0.6rem;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.spot-row:hover,
+.spot-row.is-selected { background: var(--reed-2); }
+.spot-pin-wrap { background: transparent; border: 0; }
+.spot-pin {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--brass);
+  border: 2px solid #fffaf1;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--brass) 35%, transparent);
+}
+.spot-pin.is-reservoir {
+  background: var(--water);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--water) 35%, transparent);
+}
+.spot-pin.is-selected {
+  background: var(--reed);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--reed) 40%, transparent);
+}
+.spots-map {
+  min-height: min(72vh, 760px);
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  background: var(--reed-2);
+}
+.spots-map .map-canvas { min-height: min(72vh, 760px); }
+.spots-map .leaflet-popup-content-wrapper,
+.spots-map .leaflet-popup-tip {
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: none;
+}
+.spots-map .leaflet-popup-content {
+  margin: 0.65rem 0.9rem;
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: 1rem;
+  line-height: 1.2;
+}
+.spots-map .leaflet-popup-close-button { color: var(--paper); }
+
 .photo-grid, .tile-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -846,7 +1052,10 @@ a { color: inherit; }
 .legal-updated { margin-top: 2rem; font-size: 0.92rem; }
 
 @media (max-width: 860px) {
-  .hero, .steps, .split, .ledger-row { grid-template-columns: 1fr; }
+  .hero, .steps, .split, .ledger-row, .spots-layout { grid-template-columns: 1fr; }
+  .spots-layout { min-height: 0; }
+  .spots-panel { max-height: 22rem; }
+  .spots-map, .spots-map .map-canvas { min-height: 70vh; }
   .photo-grid, .tile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero-map { height: 240px; }
   .map-frame { height: 300px; }
