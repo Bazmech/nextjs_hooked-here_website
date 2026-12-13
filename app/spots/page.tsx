@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { cacheLife } from "next/cache";
 import { Suspense } from "react";
+import { RegionMap } from "@/components/region-map";
 import { countLabel } from "@/lib/format";
 import { fishingRegions } from "@/lib/fishing-regions";
 import { fishingSpotCounts } from "@/lib/fishing-spots";
@@ -34,11 +35,14 @@ async function CachedRegions() {
           return (
             <li key={region.code}>
               <Link className="region-card" href={region.href}>
-                <span className="kicker">{region.code}</span>
-                <strong>{region.name}</strong>
-                <span>
-                  {countLabel(counts.fisheries, "fishery", "fisheries")} and{" "}
-                  {countLabel(counts.reservoirs, "reservoir")}
+                <RegionMap code={region.code} />
+                <span className="region-card-copy">
+                  <span className="kicker">{region.code}</span>
+                  <strong>{region.name}</strong>
+                  <span>
+                    {countLabel(counts.fisheries, "fishery", "fisheries")} and{" "}
+                    {countLabel(counts.reservoirs, "reservoir")}
+                  </span>
                 </span>
               </Link>
             </li>
