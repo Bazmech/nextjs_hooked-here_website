@@ -468,6 +468,11 @@ a { color: inherit; }
 .form-grid { display: grid; gap: 0.9rem; }
 .field { display: grid; gap: 0.35rem; }
 .field span { font-size: 0.92rem; }
+.field-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+}
 .field input, .field textarea, .field select {
   width: 100%;
   border: 1px solid var(--line);
