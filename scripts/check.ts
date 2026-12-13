@@ -16,6 +16,11 @@ import {
 } from "../lib/export.ts";
 import { fishingRegions } from "../lib/fishing-regions.ts";
 import { fishingSpots } from "../lib/fishing-spots.ts";
+import {
+  fishingSpotFrCounts,
+  fishingSpotsFr,
+  franceSpotKindLabel,
+} from "../lib/fishing-spots-fr.ts";
 import { logDescription, safeWebsiteUrl, websiteHost } from "../lib/format.ts";
 import { prepareCatchImage } from "../lib/images.ts";
 import { MAX_EDGE } from "../lib/limits.ts";
@@ -313,6 +318,7 @@ const poisoned = securityHeaders({
 assert.equal(poisoned.some((header) => header.key === "Report-To"), false);
 
 assert.equal(fishingRegions.find((region) => region.code === "UK")?.href, "/spots/uk");
+assert.equal(fishingRegions.find((region) => region.code === "FR")?.href, "/spots/fr");
 
 const spotIds = new Set(fishingSpots.map((spot) => spot.id));
 assert.equal(spotIds.size, fishingSpots.length);
@@ -330,6 +336,23 @@ const southfield = fishingSpots.find((spot) => spot.id === "southfield-reservoir
 assert.equal(southfield?.kind, "reservoir");
 assert.equal(southfield?.note, "DN14 9AB");
 assert.equal(southfield?.websiteUrl, "https://ddaa.co.uk/southfield-resevoirs/");
+
+const frIds = new Set(fishingSpotsFr.map((spot) => spot.id));
+assert.equal(frIds.size, fishingSpotsFr.length);
+assert.equal(fishingSpotsFr.length, 83);
+assert.equal(fishingSpotFrCounts().private, 28);
+assert.equal(fishingSpotFrCounts().public, 30);
+assert.equal(fishingSpotFrCounts().federal, 10);
+assert.equal(fishingSpotFrCounts()["trout-park"], 6);
+assert.equal(fishingSpotFrCounts().night, 9);
+for (const spot of fishingSpotsFr) {
+  assert.ok(spot.name.trim().length > 0);
+  assert.equal(spot.id, spot.id.trim());
+  assert.ok(spot.latitude >= 41 && spot.latitude <= 52);
+  assert.ok(spot.longitude >= -5.5 && spot.longitude <= 10);
+  if (spot.websiteUrl) assert.equal(safeWebsiteUrl(spot.websiteUrl), spot.websiteUrl);
+}
+assert.equal(franceSpotKindLabel("private"), "Private");
 
 console.log(
   "branch keys, image resize, listing cover, log export, security headers, public listing, and fishing spots ok",

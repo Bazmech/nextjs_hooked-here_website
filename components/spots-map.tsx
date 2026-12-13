@@ -4,14 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import type { Layer, Map as LeafletMap, Marker } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import "maplibre-gl/dist/maplibre-gl.css";
-import type { FishingSpot } from "@/lib/fishing-spots";
+import type { SpotListItem } from "@/components/spots-explorer";
 
 const maplibreWorkerUrl = new URL(
   "maplibre-gl/dist/maplibre-gl-worker.mjs",
   import.meta.url,
 ).toString();
 
-const UK = { latitude: 52.8, longitude: -1.5 };
+const FALLBACK = { latitude: 46.6, longitude: 2.5 };
 const framePadding: [number, number] = [36, 36];
 const attribution =
   '<a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer">&copy; OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>';
@@ -26,8 +26,18 @@ function readTheme(): "light" | "dark" {
   return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
 }
 
-function spotKey(spots: readonly FishingSpot[]) {
+function spotKey(spots: readonly SpotListItem[]) {
   return spots.map((spot) => spot.id).join("|");
+}
+
+function pinClassName(kind: string) {
+  if (kind === "reservoir") return "is-reservoir";
+  if (kind === "public") return "is-public";
+  if (kind === "private") return "is-private";
+  if (kind === "federal") return "is-federal";
+  if (kind === "trout-park") return "is-trout-park";
+  if (kind === "night") return "is-night";
+  return "";
 }
 
 function escapeHtml(value: string) {
@@ -40,7 +50,7 @@ function escapeHtml(value: string) {
 
 type LeafletLibrary = typeof import("leaflet");
 
-function frameSpots(map: LeafletMap, L: LeafletLibrary, spots: readonly FishingSpot[]) {
+function frameSpots(map: LeafletMap, L: LeafletLibrary, spots: readonly SpotListItem[]) {
   map.invalidateSize();
   const size = map.getSize();
   if (size.x < framePadding[0] * 2 + 48 || size.y < framePadding[1] * 2 + 48) return false;
@@ -60,7 +70,7 @@ export default function SpotsMap({
   selectedId,
   onSelect,
 }: {
-  spots: readonly FishingSpot[];
+  spots: readonly SpotListItem[];
   selectedId: string | null;
   onSelect: (id: string) => void;
 }) {
@@ -107,7 +117,7 @@ export default function SpotsMap({
         tileRef.current = baseLayer(readTheme()).addTo(map);
         const initial = spotsRef.current;
         if (initial.length === 0 || !frameSpots(map, L, initial)) {
-          map.setView([UK.latitude, UK.longitude], 6);
+          map.setView([FALLBACK.latitude, FALLBACK.longitude], 5);
         } else {
           framedKeyRef.current = spotKey(initial);
           seenSelectionRef.current = selectedIdRef.current;
@@ -160,13 +170,15 @@ export default function SpotsMap({
       markersRef.current.forEach((marker) => marker.remove());
       markersRef.current = [];
 
-      const icon = (spot: FishingSpot, selected: boolean) =>
-        L.divIcon({
+      const icon = (spot: SpotListItem, selected: boolean) => {
+        const kindClass = pinClassName(spot.kind);
+        return L.divIcon({
           className: "spot-pin-wrap",
-          html: `<span class="spot-pin${spot.kind === "reservoir" ? " is-reservoir" : ""}${selected ? " is-selected" : ""}"></span>`,
+          html: `<span class="spot-pin${kindClass ? ` ${kindClass}` : ""}${selected ? " is-selected" : ""}"></span>`,
           iconSize: [18, 18],
           iconAnchor: [9, 9],
         });
+      };
 
       let selectedMarker: Marker | null = null;
       for (const spot of spots) {

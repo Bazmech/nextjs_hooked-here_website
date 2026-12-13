@@ -95,7 +95,117 @@ function UkRegionMap() {
   );
 }
 
+const frPins = [
+  { id: "annecy", x: 168, y: 148, accent: false },
+  { id: "der", x: 148, y: 78, accent: false },
+  { id: "brillac", x: 98, y: 138, accent: true },
+  { id: "iktus", x: 78, y: 188, accent: false },
+  { id: "sainte-croix", x: 158, y: 188, accent: false },
+] as const;
+
+function FrRegionMap() {
+  return (
+    <div className="region-map" aria-hidden="true">
+      <svg
+        className="region-map-canvas"
+        viewBox="0 0 220 280"
+        preserveAspectRatio="xMidYMid slice"
+      >
+        <defs>
+          <linearGradient id="fr-region-sea" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#8fc4ce" />
+            <stop offset="45%" stopColor="#5a9ba8" />
+            <stop offset="100%" stopColor="#1e4d56" />
+          </linearGradient>
+          <linearGradient id="fr-region-land" x1="20%" y1="5%" x2="80%" y2="95%">
+            <stop offset="0%" stopColor="#dce8d0" />
+            <stop offset="52%" stopColor="#b7c9a6" />
+            <stop offset="100%" stopColor="#8fa87c" />
+          </linearGradient>
+          <pattern id="fr-region-grain" width="4" height="4" patternUnits="userSpaceOnUse">
+            <circle cx="1" cy="1" r="0.28" fill="#1c2418" opacity="0.055" />
+            <circle cx="3" cy="2.5" r="0.2" fill="#1e4d56" opacity="0.045" />
+          </pattern>
+        </defs>
+
+        <rect width="220" height="280" fill="url(#fr-region-sea)" />
+        <ellipse cx="28" cy="48" rx="40" ry="26" fill="#6aa7b4" opacity="0.24" />
+        <ellipse cx="196" cy="228" rx="44" ry="30" fill="#2f6670" opacity="0.18" />
+
+        {/* Coarse France outline for the region card */}
+        <path
+          className="region-map-land"
+          fill="url(#fr-region-land)"
+          d="M 118 36
+             C 132 34, 148 42, 158 54
+             C 172 72, 178 92, 176 112
+             C 174 132, 182 148, 188 168
+             C 194 188, 186 204, 172 216
+             C 158 228, 148 242, 136 252
+             C 122 264, 104 262, 90 250
+             C 76 238, 64 226, 52 210
+             C 40 194, 36 176, 40 156
+             C 44 136, 40 118, 46 98
+             C 52 78, 66 60, 84 48
+             C 96 40, 106 38, 118 36 Z"
+        />
+
+        <path
+          fill="none"
+          stroke="#fffaf1"
+          strokeWidth="1.6"
+          opacity="0.4"
+          d="M 118 36
+             C 132 34, 148 42, 158 54
+             C 172 72, 178 92, 176 112
+             C 174 132, 182 148, 188 168
+             C 194 188, 186 204, 172 216
+             C 158 228, 148 242, 136 252
+             C 122 264, 104 262, 90 250
+             C 76 238, 64 226, 52 210
+             C 40 194, 36 176, 40 156
+             C 44 136, 40 118, 46 98
+             C 52 78, 66 60, 84 48
+             C 96 40, 106 38, 118 36 Z"
+        />
+
+        <path
+          d="M 92 88 C 108 110, 118 140, 124 170 C 130 198, 128 224, 118 246"
+          fill="none"
+          stroke="#4f8f9c"
+          strokeWidth="2.6"
+          strokeLinecap="round"
+          opacity="0.22"
+        />
+
+        <rect width="220" height="280" fill="url(#fr-region-grain)" />
+
+        {frPins.map((pin, index) => (
+          <g
+            key={pin.id}
+            className="region-map-pin-svg"
+            style={{ animationDelay: `${140 + index * 70}ms` }}
+          >
+            {pin.accent ? (
+              <circle cx={pin.x} cy={pin.y} r="9" fill="#a9782f" opacity="0.28" />
+            ) : null}
+            <circle
+              cx={pin.x}
+              cy={pin.y}
+              r={pin.accent ? 5 : 4.2}
+              fill={pin.accent ? "#a9782f" : "#2f5d3a"}
+              stroke="#fffaf1"
+              strokeWidth="1.8"
+            />
+          </g>
+        ))}
+      </svg>
+    </div>
+  );
+}
+
 export function RegionMap({ code }: { code: FishingRegion["code"] }) {
   if (code === "UK") return <UkRegionMap />;
+  if (code === "FR") return <FrRegionMap />;
   return null;
 }

@@ -36,6 +36,11 @@ const nextConfig: NextConfig = {
         destination: "/spots/uk",
         permanent: true,
       },
+      {
+        source: "/FR",
+        destination: "/spots/fr",
+        permanent: true,
+      },
     ];
   },
   async headers() {
