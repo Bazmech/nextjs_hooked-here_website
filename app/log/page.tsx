@@ -41,7 +41,12 @@ export default async function YourLogsPage() {
           <p>Open a log, then add the photographs from the session.</p>
         </section>
       ) : (
-        <LogTiles logs={logs} hrefFor={(id) => `/log/${id}`} showVisibility />
+        <LogTiles
+          logs={logs}
+          hrefFor={(id) => `/log/${id}`}
+          editHrefFor={(id) => `/log/${id}/edit`}
+          showVisibility
+        />
       )}
     </div>
   );
