@@ -8,8 +8,10 @@ function quoted(column: PgColumn): SQL {
 
 // Drizzle renders a column as "id". Inside these subqueries PostgreSQL binds
 // that name to catches.id, so the cover and the counts would always be empty.
-// Every column is qualified so the outer log id stays catch_logs.id, and the
-// cover is the first photograph in the same order as listCatches.
+// Every column is qualified so the outer log id stays catch_logs.id.
+// The cover is the photograph chosen as the log image, when that row still
+// belongs to this log. Otherwise it is the first photograph, in the same
+// order as listCatches.
 export function logListStats(branchKey: string) {
   const logId = quoted(catchLogs.id);
   const catchId = quoted(catches.id);
@@ -18,11 +20,12 @@ export function logListStats(branchKey: string) {
   const createdAt = quoted(catches.createdAt);
   const latitude = quoted(catches.latitude);
   const longitude = quoted(catches.longitude);
+  const coverCatchId = quoted(catchLogs.coverCatchId);
   const fromCatches = sql.raw(`"${getTableName(catches)}"`);
 
   return {
     catchCount: sql<number>`(select count(*)::int from ${fromCatches} where ${catchLogId} = ${logId} and ${branch} = ${branchKey})`,
     pinnedCount: sql<number>`(select count(*)::int from ${fromCatches} where ${catchLogId} = ${logId} and ${branch} = ${branchKey} and ${latitude} is not null and ${longitude} is not null)`,
-    coverId: sql<string | null>`(select ${catchId} from ${fromCatches} where ${catchLogId} = ${logId} and ${branch} = ${branchKey} order by ${createdAt} asc, ${catchId} asc limit 1)`,
+    coverId: sql<string | null>`(select coalesce((select ${catchId} from ${fromCatches} where ${catchId} = ${coverCatchId} and ${catchLogId} = ${logId} and ${branch} = ${branchKey}), (select ${catchId} from ${fromCatches} where ${catchLogId} = ${logId} and ${branch} = ${branchKey} order by ${createdAt} asc, ${catchId} asc limit 1)))`,
   };
 }

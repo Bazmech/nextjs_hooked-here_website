@@ -9,6 +9,7 @@ export const statements = [
     place_name text,
     website_url text,
     visibility text not null default 'private',
+    cover_catch_id uuid,
     share_token text not null,
     created_at timestamptz not null default now(),
     updated_at timestamptz not null default now(),
@@ -19,6 +20,7 @@ export const statements = [
   `create index if not exists catch_logs_owner_idx on catch_logs (branch_key, owner_id, updated_at desc)`,
   `alter table catch_logs add column if not exists place_name text`,
   `alter table catch_logs add column if not exists website_url text`,
+  `alter table catch_logs add column if not exists cover_catch_id uuid`,
   `create table if not exists catches (
     id uuid primary key default gen_random_uuid(),
     branch_key text not null,
