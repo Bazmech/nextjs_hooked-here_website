@@ -14,6 +14,7 @@ export function SiteHeader() {
       <div className="header-inner">
         <Wordmark />
         <nav className="nav-links" aria-label="Primary">
+          <Link href="/spots">Fishing spots</Link>
           <Link href="/catchlog">Catch log</Link>
           {ready ? (
             <AuthControls />

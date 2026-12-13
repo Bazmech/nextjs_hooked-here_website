@@ -14,6 +14,7 @@ import {
   logExportToJson,
   parseExportFormat,
 } from "../lib/export.ts";
+import { fishingSpots } from "../lib/fishing-spots.ts";
 import { logDescription, safeWebsiteUrl, websiteHost } from "../lib/format.ts";
 import { prepareCatchImage } from "../lib/images.ts";
 import { MAX_EDGE } from "../lib/limits.ts";
@@ -305,6 +306,23 @@ const poisoned = securityHeaders({
 });
 assert.equal(poisoned.some((header) => header.key === "Report-To"), false);
 
+const spotIds = new Set(fishingSpots.map((spot) => spot.id));
+assert.equal(spotIds.size, fishingSpots.length);
+assert.equal(fishingSpots.length, 190);
+assert.equal(fishingSpots.filter((spot) => spot.kind === "reservoir").length, 1);
+assert.equal(fishingSpots.filter((spot) => spot.name === "Staveley Lakes").length, 1);
+for (const spot of fishingSpots) {
+  assert.ok(spot.name.trim().length > 0);
+  assert.equal(spot.id, spot.id.trim());
+  assert.ok(spot.latitude >= 49 && spot.latitude <= 61);
+  assert.ok(spot.longitude >= -8 && spot.longitude <= 2);
+  if (spot.websiteUrl) assert.equal(safeWebsiteUrl(spot.websiteUrl), spot.websiteUrl);
+}
+const southfield = fishingSpots.find((spot) => spot.id === "southfield-reservoir");
+assert.equal(southfield?.kind, "reservoir");
+assert.equal(southfield?.note, "DN14 9AB");
+assert.equal(southfield?.websiteUrl, "https://ddaa.co.uk/southfield-resevoirs/");
+
 console.log(
-  "branch keys, image resize, listing cover, log export, security headers, and public listing ok",
+  "branch keys, image resize, listing cover, log export, security headers, public listing, and fishing spots ok",
 );
