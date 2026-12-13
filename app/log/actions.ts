@@ -12,7 +12,11 @@ import { withDb } from "@/lib/db";
 import { prepareCatchImage, type PreparedImage } from "@/lib/images";
 import { MAX_UPLOAD_BYTES } from "@/lib/limits";
 import { getCatch, getLog, listCatches } from "@/lib/queries";
-import { publicCatchLogTag, publicListingMembershipChanged } from "@/lib/public-catch-log";
+import {
+  publicCatchLogTag,
+  publicListingMembershipChanged,
+  publicLogPageTag,
+} from "@/lib/public-catch-log";
 import { reportError } from "@/lib/report";
 import { createShareToken } from "@/lib/share";
 import type { ActionState } from "@/lib/types";
@@ -27,7 +31,6 @@ import {
 import { isUuid } from "@/lib/ids";
 
 function refreshLog(id: string, shareToken?: string) {
-  revalidatePath(`/catchlog/${id}`);
   revalidatePath("/log");
   revalidatePath(`/log/${id}`);
   revalidatePath(`/log/${id}/edit`);
@@ -38,6 +41,11 @@ function refreshLog(id: string, shareToken?: string) {
 function refreshPublicListing() {
   updateTag(publicCatchLogTag(getBranchKey()));
   revalidatePath("/catchlog");
+}
+
+function refreshPublicLogPage(id: string) {
+  updateTag(publicLogPageTag(getBranchKey(), id));
+  revalidatePath(`/catchlog/${id}`);
 }
 
 function saveFailureMessage(error: unknown) {
@@ -154,6 +162,7 @@ export async function updateLog(
     refreshLog(logId, updated[0]?.shareToken);
     if (publicListingMembershipChanged(before?.visibility, visibility.visibility)) {
       refreshPublicListing();
+      refreshPublicLogPage(logId);
     }
     return { ok: true, nonce: Date.now() };
   } catch (error) {
@@ -208,7 +217,10 @@ export async function deleteLog(formData: FormData) {
     void reportError(error);
   });
   refreshLog(logId, log.shareToken);
-  if (publicListingMembershipChanged(log.visibility, null)) refreshPublicListing();
+  if (publicListingMembershipChanged(log.visibility, null)) {
+    refreshPublicListing();
+    refreshPublicLogPage(logId);
+  }
   redirect("/log");
 }
 

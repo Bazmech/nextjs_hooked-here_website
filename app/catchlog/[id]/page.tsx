@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { cacheLife, cacheTag } from "next/cache";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CatchExplorer } from "@/components/catch-explorer";
 import { LoadingBank } from "@/components/loading-bank";
 import { LogPlace } from "@/components/log-place";
 import { auth } from "@clerk/nextjs/server";
+import { getBranchKey } from "@/lib/branch";
 import { clerkConfigured } from "@/lib/clerk-config";
 import { databaseConfigured } from "@/lib/db";
 import { countLabel, formatDate, logDescription } from "@/lib/format";
 import { isUuid } from "@/lib/ids";
+import { publicLogPageTag } from "@/lib/public-catch-log";
 import { getLog, listCatches } from "@/lib/queries";
 import type { CatchView } from "@/lib/types";
 
@@ -28,21 +31,51 @@ function viewsFor(rows: Awaited<ReturnType<typeof listCatches>>): CatchView[] {
   }));
 }
 
+type CachedPublicLog = {
+  id: string;
+  name: string;
+  placeName: string | null;
+  websiteUrl: string | null;
+  ownerId: string;
+  ownerLabel: string | null;
+  updatedAt: string;
+  photos: CatchView[];
+};
+
+async function readCachedPublicLog(id: string, branchKey: string): Promise<CachedPublicLog | null> {
+  "use cache: remote";
+  cacheLife("max");
+  cacheTag(publicLogPageTag(branchKey, id));
+
+  const log = await getLog(id);
+  if (!log || log.visibility !== "public") return null;
+  const photos = await listCatches(log.id);
+  return {
+    id: log.id,
+    name: log.name,
+    placeName: log.placeName,
+    websiteUrl: log.websiteUrl,
+    ownerId: log.ownerId,
+    ownerLabel: log.ownerLabel,
+    updatedAt: log.updatedAt.toISOString(),
+    photos: viewsFor(photos),
+  };
+}
+
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { id } = await params;
   if (!isUuid(id)) return { title: "Page not found" };
   if (!databaseConfigured()) return { title: "Catch log" };
-  const log = await getLog(id);
-  if (!log || log.visibility !== "public") return { title: "Page not found" };
-  const photos = await listCatches(id);
+  const log = await readCachedPublicLog(id, getBranchKey());
+  if (!log) return { title: "Page not found" };
   return {
     title: log.name,
     description: logDescription(
       log.name,
       log.placeName,
-      `${countLabel(photos.length, "photograph")} on Hooked Here.`,
+      `${countLabel(log.photos.length, "photograph")} on Hooked Here.`,
     ),
-    openGraph: photos[0] ? { images: [`/media/${photos[0].id}`] } : undefined,
+    openGraph: log.photos[0] ? { images: [`/media/${log.photos[0].id}`] } : undefined,
   };
 }
 
@@ -73,9 +106,8 @@ async function PublicLog({ params }: Params) {
       </section>
     );
   }
-  const log = await getLog(id);
-  if (!log || log.visibility !== "public") notFound();
-  const photos = await listCatches(log.id);
+  const log = await readCachedPublicLog(id, getBranchKey());
+  if (!log) notFound();
   return (
     <>
       <div className="section-head">
@@ -85,20 +117,20 @@ async function PublicLog({ params }: Params) {
           <LogPlace placeName={log.placeName} websiteUrl={log.websiteUrl} />
           <p className="muted">
             {log.ownerLabel ? `${log.ownerLabel} · ` : ""}
-            {countLabel(photos.length, "photograph")} · Updated {formatDate(log.updatedAt)}
+            {countLabel(log.photos.length, "photograph")} · Updated {formatDate(log.updatedAt)}
           </p>
         </div>
         <Suspense fallback={null}>
           <OwnerLink ownerId={log.ownerId} logId={log.id} />
         </Suspense>
       </div>
-      {photos.length === 0 ? (
+      {log.photos.length === 0 ? (
         <section className="notice">
           <h2>No photographs yet</h2>
           <p>This log is public, and it is still empty.</p>
         </section>
       ) : (
-        <CatchExplorer catches={viewsFor(photos)} />
+        <CatchExplorer catches={log.photos} />
       )}
     </>
   );

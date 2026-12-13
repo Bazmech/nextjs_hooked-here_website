@@ -17,7 +17,11 @@ import {
 import { logDescription, safeWebsiteUrl, websiteHost } from "../lib/format.ts";
 import { prepareCatchImage } from "../lib/images.ts";
 import { MAX_EDGE } from "../lib/limits.ts";
-import { publicCatchLogTag, publicListingMembershipChanged } from "../lib/public-catch-log.ts";
+import {
+  publicCatchLogTag,
+  publicListingMembershipChanged,
+  publicLogPageTag,
+} from "../lib/public-catch-log.ts";
 import { clerkFrontendApiOrigin, securityHeaders, sentrySecurityReport } from "../lib/security-headers.ts";
 import { cleanPlaceName, cleanWebsiteUrl } from "../lib/validators.ts";
 
@@ -186,6 +190,14 @@ assert.equal(publicCatchLogTag("production"), "public-catch-log-production");
 assert.equal(
   publicCatchLogTag("preview/feature-my-branch"),
   "public-catch-log-preview-feature-my-branch",
+);
+assert.equal(
+  publicLogPageTag("production", "11111111-1111-4111-8111-111111111111"),
+  "public-catch-log-production-log-11111111-1111-4111-8111-111111111111",
+);
+assert.equal(
+  publicLogPageTag("preview/feature-my-branch", "11111111-1111-4111-8111-111111111111"),
+  "public-catch-log-preview-feature-my-branch-log-11111111-1111-4111-8111-111111111111",
 );
 assert.equal(publicListingMembershipChanged("private", "public"), true);
 assert.equal(publicListingMembershipChanged("public", "private"), true);
