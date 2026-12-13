@@ -46,13 +46,13 @@ function safeImageSrc(url: string | undefined) {
 function pinLabel(point: MapPoint, onOpen: (id: string) => void) {
   const body = document.createElement("div");
   body.className = "pin-label-body";
-  const label = point.title?.trim() || "Untitled photograph";
+  const title = point.title?.trim() || "";
   const src = safeImageSrc(point.imageUrl);
   if (src) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "pin-thumb";
-    button.setAttribute("aria-label", `Open ${label}`);
+    button.setAttribute("aria-label", title ? `Open ${title}` : "Open photograph");
     button.addEventListener("click", (event) => {
       event.preventDefault();
       event.stopPropagation();
@@ -67,10 +67,12 @@ function pinLabel(point: MapPoint, onOpen: (id: string) => void) {
     button.append(img);
     body.append(button);
   }
-  const title = document.createElement("p");
-  title.className = "pin-label-title";
-  title.textContent = label;
-  body.append(title);
+  if (title) {
+    const caption = document.createElement("p");
+    caption.className = "pin-label-title";
+    caption.textContent = title;
+    body.append(caption);
+  }
   return body;
 }
 
@@ -277,7 +279,8 @@ export default function SwimMap({
       }
 
       points.forEach((point) => {
-        const name = point.title?.trim() || "Catch photograph";
+        const title = point.title?.trim() || "";
+        const name = title || "Catch photograph";
         const marker = L.marker([point.latitude, point.longitude], {
           icon: icon(point.id === selectedIdRef.current),
           keyboard: true,

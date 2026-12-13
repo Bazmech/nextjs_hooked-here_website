@@ -13,7 +13,7 @@ export function PhotoDialog({
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
-  const title = item?.title?.trim() || "Untitled photograph";
+  const title = item?.title?.trim() || "";
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -32,7 +32,8 @@ export function PhotoDialog({
     <dialog
       ref={dialogRef}
       className="photo-dialog"
-      aria-labelledby={item ? titleId : undefined}
+      aria-labelledby={item && title ? titleId : undefined}
+      aria-label={item && !title ? "Photograph" : undefined}
       onClose={onClose}
       onClick={(event) => {
         if (event.target === event.currentTarget) requestClose();
@@ -41,7 +42,7 @@ export function PhotoDialog({
       {item ? (
         <div className="photo-dialog-sheet">
           <div className="photo-dialog-bar">
-            <h2 id={titleId}>{title}</h2>
+            {title ? <h2 id={titleId}>{title}</h2> : null}
             <button type="button" className="btn btn-quiet btn-small" onClick={requestClose}>
               Close
             </button>

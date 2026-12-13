@@ -181,7 +181,10 @@ function CatchFields({
         </span>
       ) : null}
       <label className="field">
-        <span>{isEdit ? "Replace photograph" : "Photograph"}</span>
+        <span className="field-heading">
+          {isEdit ? "Replace photograph" : "Photograph"}
+          <span className="muted">· {MAX_UPLOAD_BYTES / (1024 * 1024)} MB</span>
+        </span>
         <input
           className="file-input"
           name="image"
@@ -191,10 +194,6 @@ function CatchFields({
           onChange={(event) => void onFile(event.target.files?.[0] ?? null)}
         />
       </label>
-      <p className="muted">
-        Only the photograph is required. Files over 15 MB are refused. Larger pictures are
-        resized so the long edge is 2048 pixels and saved as WebP.
-      </p>
       {preview ? (
         // Local object URL from the file picker, before the photograph is stored.
         // eslint-disable-next-line @next/next/no-img-element
