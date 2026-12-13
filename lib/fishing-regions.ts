@@ -2,7 +2,7 @@ export const fishingRegions = [
   {
     code: "UK",
     name: "United Kingdom",
-    href: "/UK",
+    href: "/spots/uk",
   },
 ] as const;
 

@@ -312,7 +312,7 @@ const poisoned = securityHeaders({
 });
 assert.equal(poisoned.some((header) => header.key === "Report-To"), false);
 
-assert.equal(fishingRegions.find((region) => region.code === "UK")?.href, "/UK");
+assert.equal(fishingRegions.find((region) => region.code === "UK")?.href, "/spots/uk");
 
 const spotIds = new Set(fishingSpots.map((spot) => spot.id));
 assert.equal(spotIds.size, fishingSpots.length);
