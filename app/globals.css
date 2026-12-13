@@ -910,14 +910,44 @@ a { color: inherit; }
   border: 2px solid #fffaf1;
   box-shadow: 0 0 0 5px color-mix(in srgb, var(--brass) 35%, transparent);
 }
-.spot-pin.is-reservoir {
+.spot-pin.is-reservoir,
+.spot-pin.is-federal {
   background: var(--water);
   box-shadow: 0 0 0 5px color-mix(in srgb, var(--water) 35%, transparent);
+}
+.spot-pin.is-public {
+  background: var(--reed);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--reed) 35%, transparent);
+}
+.spot-pin.is-private {
+  background: var(--brass);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--brass) 35%, transparent);
+}
+.spot-pin.is-trout-park {
+  background: color-mix(in srgb, var(--brass) 55%, var(--reed));
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--brass) 28%, transparent);
+}
+.spot-pin.is-night {
+  background: var(--ink);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--ink) 28%, transparent);
 }
 .spot-pin.is-selected {
   background: var(--reed);
   box-shadow: 0 0 0 6px color-mix(in srgb, var(--reed) 40%, transparent);
 }
+.badge-public,
+.badge-private,
+.badge-federal,
+.badge-trout-park,
+.badge-night,
+.badge-reservoir {
+  flex: 0 0 auto;
+}
+.badge-public { color: var(--reed); }
+.badge-private { color: var(--brass); }
+.badge-federal { color: var(--water); }
+.badge-trout-park { color: color-mix(in srgb, var(--brass) 55%, var(--reed)); }
+.badge-night { color: var(--ink); }
 .spots-map {
   min-height: min(72vh, 760px);
   border-radius: 22px;

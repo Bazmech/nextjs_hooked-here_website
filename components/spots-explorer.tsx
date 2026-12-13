@@ -3,28 +3,75 @@
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import { safeWebsiteUrl, websiteHost } from "@/lib/format";
-import type { FishingSpot } from "@/lib/fishing-spots";
+
+export type SpotListItem = {
+  id: string;
+  name: string;
+  latitude: number;
+  longitude: number;
+  kind: string;
+  note: string | null;
+  websiteUrl: string | null;
+};
 
 const SpotsMap = dynamic(() => import("@/components/spots-map"), {
   ssr: false,
   loading: () => <div className="map-canvas">Opening the map…</div>,
 });
 
-export function SpotsExplorer({ spots }: { spots: readonly FishingSpot[] }) {
+function defaultKindLabel(kind: string) {
+  if (kind === "reservoir") return "Reservoir";
+  if (kind === "fishery") return null;
+  if (kind === "public") return "Public";
+  if (kind === "private") return "Private";
+  if (kind === "federal") return "Federal";
+  if (kind === "trout-park") return "Trout park";
+  if (kind === "night") return "Night";
+  return kind;
+}
+
+export function SpotsExplorer({
+  spots,
+  kindLabels,
+  searchPlaceholder = "Sunrise lakes, Barston…",
+}: {
+  spots: readonly SpotListItem[];
+  kindLabels?: Readonly<Record<string, string>>;
+  searchPlaceholder?: string;
+}) {
   const [query, setQuery] = useState("");
+  const [kindFilter, setKindFilter] = useState("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+
   const ordered = useMemo(
     () =>
       [...spots].sort((a, b) => a.name.localeCompare(b.name, "en-GB", { sensitivity: "base" })),
     [spots],
   );
+
+  const kinds = useMemo(() => {
+    const values = Array.from(new Set(ordered.map((spot) => spot.kind))).sort((a, b) =>
+      a.localeCompare(b),
+    );
+    return values;
+  }, [ordered]);
+
+  const showKindFilter = kinds.length > 1;
+
   const needle = query.trim().toLowerCase();
-  const visible = needle
-    ? ordered.filter((spot) => spot.name.toLowerCase().includes(needle))
-    : ordered;
+  const visible = ordered.filter((spot) => {
+    if (kindFilter !== "all" && spot.kind !== kindFilter) return false;
+    if (!needle) return true;
+    return spot.name.toLowerCase().includes(needle);
+  });
+
   const selected = visible.find((spot) => spot.id === selectedId) ?? null;
   const website = safeWebsiteUrl(selected?.websiteUrl ?? null);
   const host = website ? websiteHost(website) : null;
+
+  function labelFor(kind: string) {
+    return kindLabels?.[kind] ?? defaultKindLabel(kind);
+  }
 
   function selectSpot(id: string) {
     setSelectedId(id);
@@ -44,12 +91,25 @@ export function SpotsExplorer({ spots }: { spots: readonly FishingSpot[] }) {
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Sunrise lakes, Barston…"
+              placeholder={searchPlaceholder}
               autoComplete="off"
             />
           </label>
+          {showKindFilter ? (
+            <label className="field">
+              <span>Pin type</span>
+              <select value={kindFilter} onChange={(event) => setKindFilter(event.target.value)}>
+                <option value="all">All</option>
+                {kinds.map((kind) => (
+                  <option key={kind} value={kind}>
+                    {labelFor(kind) ?? kind}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
           <p className="spots-count" aria-live="polite">
-            {needle
+            {needle || kindFilter !== "all"
               ? `${visible.length} of ${ordered.length}`
               : `${ordered.length} on the map`}
           </p>
@@ -57,7 +117,9 @@ export function SpotsExplorer({ spots }: { spots: readonly FishingSpot[] }) {
         {selected ? (
           <div className="spots-detail">
             <h2>{selected.name}</h2>
-            {selected.kind === "reservoir" ? <span className="badge">Reservoir</span> : null}
+            {labelFor(selected.kind) ? (
+              <span className={`badge badge-${selected.kind}`}>{labelFor(selected.kind)}</span>
+            ) : null}
             {selected.note ? <p>{selected.note}</p> : null}
             {website && host ? (
               <p>
@@ -87,6 +149,7 @@ export function SpotsExplorer({ spots }: { spots: readonly FishingSpot[] }) {
           <ul className="spots-scroll">
             {visible.map((spot) => {
               const isSelected = spot.id === selected?.id;
+              const label = labelFor(spot.kind);
               return (
                 <li key={spot.id} id={`spot-${spot.id}`}>
                   <button
@@ -96,7 +159,7 @@ export function SpotsExplorer({ spots }: { spots: readonly FishingSpot[] }) {
                     onClick={() => selectSpot(spot.id)}
                   >
                     <span>{spot.name}</span>
-                    {spot.kind === "reservoir" ? <span className="badge">Reservoir</span> : null}
+                    {label ? <span className={`badge badge-${spot.kind}`}>{label}</span> : null}
                   </button>
                 </li>
               );
