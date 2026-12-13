@@ -52,16 +52,16 @@ export function LogSettings({
       <p className="muted">
         Optional. Shown when someone views the log, so they can find the water or who manages it.
       </p>
-      <fieldset className="field" style={{ border: 0, margin: 0, padding: 0 }}>
+      <fieldset className="field choice-field">
         <legend>Who can see it</legend>
-        <div className="check-row">
+        <div className="choice-list">
           <label>
             <input type="radio" name="visibility" value="private" defaultChecked={visibility === "private"} />
-            Private
+            <span>Private</span>
           </label>
           <label>
             <input type="radio" name="visibility" value="public" defaultChecked={visibility === "public"} />
-            Public on the catch log
+            <span>Public on the catch log</span>
           </label>
         </div>
       </fieldset>
