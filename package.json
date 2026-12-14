@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "check": "node --experimental-strip-types --no-warnings scripts/check.ts"
+    "check": "node --experimental-strip-types --no-warnings scripts/check.ts",
+    "env:sync": "node scripts/sync-local-env.mjs"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.15.0",
