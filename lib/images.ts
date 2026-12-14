@@ -1,7 +1,15 @@
 import exifr from "exifr";
 import sharp from "sharp";
 
+export class PhotographError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "PhotographError";
+  }
+}
+
 const MAX_EDGE = 2048;
+const CAPTION_EDGE = 768;
 const TARGET_BYTES = 1_500_000;
 const ALLOWED = new Set(["jpeg", "png", "webp", "gif", "heif", "avif", "tiff"]);
 
@@ -22,14 +30,7 @@ function capturedAtFromExif(value: unknown) {
   return null;
 }
 
-export async function prepareCatchImage(input: Buffer): Promise<PreparedImage> {
-  const [gps, exif] = await Promise.all([
-    exifr.gps(input).catch(() => null),
-    exifr
-      .parse(input, { pick: ["DateTimeOriginal", "CreateDate"] })
-      .catch(() => null),
-  ]);
-
+async function assertPhotograph(input: Buffer) {
   let metadata;
   try {
     metadata = await sharp(input, {
@@ -37,12 +38,40 @@ export async function prepareCatchImage(input: Buffer): Promise<PreparedImage> {
       failOn: "error",
     }).metadata();
   } catch {
-    throw new Error("That file could not be read as a photograph. Try a JPEG, PNG, or WebP.");
+    throw new PhotographError("That file could not be read as a photograph. Try a JPEG, PNG, or WebP.");
   }
 
   if (!metadata.format || !ALLOWED.has(metadata.format)) {
-    throw new Error("Use a JPEG, PNG, WebP, GIF, AVIF, or HEIC photograph.");
+    throw new PhotographError("Use a JPEG, PNG, WebP, GIF, AVIF, or HEIC photograph.");
   }
+}
+
+export async function captionPreview(input: Buffer): Promise<Buffer> {
+  await assertPhotograph(input);
+  try {
+    return await sharp(input, { limitInputPixels: 40_000_000, failOn: "error" })
+      .rotate()
+      .resize({
+        width: CAPTION_EDGE,
+        height: CAPTION_EDGE,
+        fit: "inside",
+        withoutEnlargement: true,
+      })
+      .webp({ quality: 70 })
+      .toBuffer();
+  } catch {
+    throw new PhotographError("That file could not be read as a photograph. Try a JPEG, PNG, or WebP.");
+  }
+}
+
+export async function prepareCatchImage(input: Buffer): Promise<PreparedImage> {
+  const [gps, exif] = await Promise.all([
+    exifr.gps(input).catch(() => null),
+    exifr
+      .parse(input, { pick: ["DateTimeOriginal", "CreateDate"] })
+      .catch(() => null),
+    assertPhotograph(input),
+  ]);
 
   const resized = sharp(input, { limitInputPixels: 40_000_000, failOn: "error" })
     .rotate()

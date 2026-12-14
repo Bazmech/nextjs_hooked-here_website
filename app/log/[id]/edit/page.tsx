@@ -10,6 +10,7 @@ import { LogPlace } from "@/components/log-place";
 import { LogSettings } from "@/components/log-settings";
 import { deleteCatch, deleteLog } from "@/app/log/actions";
 import { requireOwner } from "@/lib/auth";
+import { captionConfigured } from "@/lib/caption-config";
 import { databaseConfigured } from "@/lib/db";
 import { formatDate } from "@/lib/format";
 import { isUuid } from "@/lib/ids";
@@ -72,7 +73,7 @@ export default async function EditLogPage({ params }: Params) {
       </section>
       <section className="panel">
         <h2>Add a photograph</h2>
-        <CatchForm logId={log.id} />
+        <CatchForm logId={log.id} captionEnabled={captionConfigured()} />
       </section>
       <section>
         <h2 className="serif" style={{ fontSize: "2rem" }}>

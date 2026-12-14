@@ -16,11 +16,14 @@ The schema is created on first use, so a fresh Neon preview branch gets the tabl
 
 Uploads over 15 MB are refused. Anything larger than 2048 pixels on the long edge is resized, converted to WebP, and compressed toward 1.5 MB. Location is read from the photograph before that metadata is stripped.
 
+Choosing a photograph can suggest a title and a description. The suggestion is filled into the form for editing and is stored only when the photograph is saved. It stays off until `AI_GATEWAY_API_KEY` is set.
+
 ## Services
 
 - Clerk for register and sign in. Set `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY`.
 - Vercel Analytics.
 - Sentry project `hooked-here` in org `me-or0`. Events send when `SENTRY_DSN` or `NEXT_PUBLIC_SENTRY_DSN` is set. Source map uploads also need `SENTRY_AUTH_TOKEN`.
 - Vercel Blob via `BLOB_STORE_ID` on Vercel. Local uploads also need `BLOB_READ_WRITE_TOKEN`.
+- Vercel AI Gateway for photograph captions. Set `AI_GATEWAY_API_KEY` locally and on the Vercel project. `CATCH_VISION_MODEL` overrides the vision model; otherwise the app uses `google/gemini-3.5-flash-lite`.
 
 See `.env.example`.
