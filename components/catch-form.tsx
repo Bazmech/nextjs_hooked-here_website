@@ -15,6 +15,12 @@ const SwimMap = dynamic(() => import("@/components/swim-map"), {
   loading: () => <div className="map-canvas">Opening the map…</div>,
 });
 
+const CAPTION_STEPS = [
+  "Analysing the photograph…",
+  "Checking the fish and the bank…",
+  "Receiving the suggestion…",
+];
+
 type Coord = { latitude: number; longitude: number };
 type PinMode = "auto" | "on" | "off";
 
@@ -104,6 +110,9 @@ function CatchFields({
   );
   const [gpsNote, setGpsNote] = useState("");
   const [captionNote, setCaptionNote] = useState("");
+  const [captioning, setCaptioning] = useState(false);
+  const [captionStep, setCaptionStep] = useState(0);
+  const captionPhase = useRef<"wait" | "receive">("wait");
   const [title, setTitle] = useState(initialTitle);
   const [description, setDescription] = useState(initialDescription);
   const [localError, setLocalError] = useState("");
@@ -157,7 +166,19 @@ function CatchFields({
     };
   }, []);
 
-  function applyCaption(payload: CaptionResult) {
+  useEffect(() => {
+    if (!captioning) return;
+    const id = window.setInterval(() => {
+      setCaptionStep((step) => {
+        if (captionPhase.current === "receive") return step;
+        return (step + 1) % (CAPTION_STEPS.length - 1);
+      });
+    }, 1200);
+    return () => window.clearInterval(id);
+  }, [captioning]);
+
+  function applyCaption(payload: CaptionResult, controller: AbortController) {
+    if (controller.signal.aborted || captionAbort.current !== controller) return;
     if (payload.status === "unconfigured") {
       setCaptionNote("");
       return;
@@ -196,6 +217,8 @@ function CatchFields({
         signal: controller.signal,
       });
       if (controller.signal.aborted) return;
+      captionPhase.current = "receive";
+      setCaptionStep(CAPTION_STEPS.length - 1);
       const payload = (await response.json()) as CaptionResult;
       if (controller.signal.aborted) return;
       if (!response.ok && response.status !== 400) {
@@ -211,17 +234,24 @@ function CatchFields({
         setCaptionNote("Couldn't suggest a title from this photograph.");
         return;
       }
-      applyCaption({
-        status: payload.status,
-        title: typeof payload.title === "string" ? payload.title : "",
-        description: typeof payload.description === "string" ? payload.description : "",
-        error: typeof payload.error === "string" ? payload.error : undefined,
-      });
+      applyCaption(
+        {
+          status: payload.status,
+          title: typeof payload.title === "string" ? payload.title : "",
+          description: typeof payload.description === "string" ? payload.description : "",
+          error: typeof payload.error === "string" ? payload.error : undefined,
+        },
+        controller,
+      );
     } catch (error) {
       if (controller.signal.aborted || (error instanceof DOMException && error.name === "AbortError")) {
         return;
       }
       setCaptionNote("Couldn't suggest a title from this photograph.");
+    } finally {
+      if (!controller.signal.aborted && captionAbort.current === controller) {
+        setCaptioning(false);
+      }
     }
   }
 
@@ -231,6 +261,7 @@ function CatchFields({
     setGpsNote("");
     captionAbort.current?.abort();
     captionAbort.current = null;
+    setCaptioning(false);
     setCaptionNote("");
     if (preview) URL.revokeObjectURL(preview);
     if (!file) {
@@ -246,7 +277,9 @@ function CatchFields({
     if (captionEnabled) {
       const controller = new AbortController();
       captionAbort.current = controller;
-      setCaptionNote("Reading the photograph…");
+      captionPhase.current = "wait";
+      setCaptionStep(0);
+      setCaptioning(true);
       void requestCaption(file, controller);
     }
     try {
@@ -294,34 +327,49 @@ function CatchFields({
         // eslint-disable-next-line @next/next/no-img-element
         <img className="file-preview" src={preview} alt="" />
       ) : null}
-      <label className="field">
-        <span>Title</span>
-        <input
-          name="title"
-          maxLength={120}
-          value={title}
-          placeholder="Optional"
-          onChange={(event) => {
-            const value = event.target.value;
-            setTitle(value);
-            titleTouched.current = value !== suggestion.current.title;
-          }}
-        />
-      </label>
-      <label className="field">
-        <span>Description</span>
-        <textarea
-          name="description"
-          maxLength={2000}
-          value={description}
-          placeholder="Optional"
-          onChange={(event) => {
-            const value = event.target.value;
-            setDescription(value);
-            descriptionTouched.current = value !== suggestion.current.description;
-          }}
-        />
-      </label>
+      <div className="caption-fields">
+        {captioning || captionNote ? (
+          <p className={captioning ? "gps-note caption-live" : "gps-note"} aria-live="polite">
+            {captioning ? CAPTION_STEPS[captionStep] : captionNote}
+          </p>
+        ) : null}
+        {captioning ? (
+          <>
+            <input type="hidden" name="title" value={title} />
+            <input type="hidden" name="description" value={description} />
+          </>
+        ) : null}
+        <label className="field">
+          <span>Title</span>
+          <input
+            name={captioning ? undefined : "title"}
+            maxLength={120}
+            value={title}
+            placeholder="Optional"
+            disabled={captioning}
+            onChange={(event) => {
+              const value = event.target.value;
+              setTitle(value);
+              titleTouched.current = value !== suggestion.current.title;
+            }}
+          />
+        </label>
+        <label className="field">
+          <span>Description</span>
+          <textarea
+            name={captioning ? undefined : "description"}
+            maxLength={2000}
+            value={description}
+            placeholder="Optional"
+            disabled={captioning}
+            onChange={(event) => {
+              const value = event.target.value;
+              setDescription(value);
+              descriptionTouched.current = value !== suggestion.current.description;
+            }}
+          />
+        </label>
+      </div>
       <div className="map-frame">
         <SwimMap
           mode="pick"
@@ -364,16 +412,15 @@ function CatchFields({
         >
           Remove pin
         </button>
-        <button className="btn btn-brass" type="submit" disabled={pending || Boolean(localError)}>
+        <button
+          className="btn btn-brass"
+          type="submit"
+          disabled={pending || captioning || Boolean(localError)}
+        >
           {pending ? "Saving…" : isEdit ? "Save photograph" : "Add photograph"}
         </button>
       </div>
       {gpsNote ? <p className="gps-note">{gpsNote}</p> : null}
-      {captionNote ? (
-        <p className="gps-note" aria-live="polite">
-          {captionNote}
-        </p>
-      ) : null}
       {localError ? <p className="error-text" role="alert">{localError}</p> : null}
       {error ? <p className="error-text" role="alert">{error}</p> : null}
       {saved ? <p className="gps-note">{isEdit ? "Saved." : "Added to the log."}</p> : null}
