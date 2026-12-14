@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CatchForm } from "@/components/catch-form";
 import { requireOwner } from "@/lib/auth";
+import { captionConfigured } from "@/lib/caption-config";
 import { isUuid } from "@/lib/ids";
 import { getCatch } from "@/lib/queries";
 
@@ -35,6 +36,7 @@ export default async function EditCatchPage({ params }: Params) {
           initialDescription={row.catch.description ?? ""}
           initialLatitude={row.catch.latitude}
           initialLongitude={row.catch.longitude}
+          captionEnabled={captionConfigured()}
         />
       </section>
     </div>

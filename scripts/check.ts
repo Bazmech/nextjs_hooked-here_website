@@ -22,7 +22,8 @@ import {
   franceSpotKindLabel,
 } from "../lib/fishing-spots-fr.ts";
 import { logDescription, safeWebsiteUrl, websiteHost } from "../lib/format.ts";
-import { prepareCatchImage } from "../lib/images.ts";
+import { cleanCaption, fillCaption } from "../lib/caption.ts";
+import { captionPreview, prepareCatchImage } from "../lib/images.ts";
 import { MAX_EDGE } from "../lib/limits.ts";
 import {
   publicCatchLogTag,
@@ -99,6 +100,40 @@ assert.equal(kept.width, 800);
 assert.equal(kept.height, 600);
 
 await assert.rejects(() => prepareCatchImage(Buffer.from("not a photograph")));
+
+const captioned = await sharp(await captionPreview(wide)).metadata();
+assert.equal(captioned.format, "webp");
+assert.equal(captioned.width, 768);
+const tiny = await sharp({
+  create: { width: 400, height: 300, channels: 3, background: "#112233" },
+}).jpeg().toBuffer();
+const tinyCaption = await sharp(await captionPreview(tiny)).metadata();
+assert.equal(tinyCaption.width, 400);
+assert.equal(tinyCaption.height, 300);
+await assert.rejects(() => captionPreview(Buffer.from("not a photograph")));
+
+assert.deepEqual(cleanCaption({ title: '  "Mirror   carp"  ', description: "  Line one\nLine two  " }), {
+  title: "Mirror carp",
+  description: "Line one\nLine two",
+});
+assert.equal(cleanCaption({ title: "a".repeat(200), description: "  " }).title.length, 120);
+assert.equal(cleanCaption({ title: "  ", description: "   " }).description, "");
+assert.deepEqual(
+  fillCaption(
+    { title: "Kept", description: "" },
+    { title: "Suggested", description: "A fish on the mat." },
+    { title: true, description: false },
+  ),
+  { title: "Kept", description: "A fish on the mat." },
+);
+assert.deepEqual(
+  fillCaption(
+    { title: "Old suggestion", description: "Old note" },
+    { title: "", description: "" },
+    { title: false, description: false },
+  ),
+  { title: "", description: "" },
+);
 
 const { logListStats } = await import("../lib/log-list.ts");
 const listing = drizzle(neon("postgres://user:pass@localhost/db"))
@@ -355,5 +390,5 @@ for (const spot of fishingSpotsFr) {
 assert.equal(franceSpotKindLabel("private"), "Private");
 
 console.log(
-  "branch keys, image resize, listing cover, log export, security headers, public listing, and fishing spots ok",
+  "branch keys, image resize, caption, listing cover, log export, security headers, public listing, and fishing spots ok",
 );

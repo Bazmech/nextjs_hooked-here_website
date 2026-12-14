@@ -4,8 +4,9 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import exifr from "exifr";
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { addCatch, updateCatch } from "@/app/log/actions";
+import { fillCaption, type CaptionResult } from "@/lib/caption";
 import { MAX_UPLOAD_BYTES } from "@/lib/limits";
 import { initialActionState, type ActionState } from "@/lib/types";
 
@@ -25,6 +26,7 @@ export function CatchForm(props: {
   initialDescription?: string;
   initialLatitude?: number | null;
   initialLongitude?: number | null;
+  captionEnabled?: boolean;
 }) {
   const isEdit = Boolean(props.catchId);
   const router = useRouter();
@@ -67,6 +69,7 @@ function CatchFields({
   initialDescription = "",
   initialLatitude = null,
   initialLongitude = null,
+  captionEnabled = false,
   formAction,
   pending,
   error,
@@ -80,6 +83,7 @@ function CatchFields({
   initialDescription?: string;
   initialLatitude?: number | null;
   initialLongitude?: number | null;
+  captionEnabled?: boolean;
   formAction: (formData: FormData) => void;
   pending: boolean;
   error: string;
@@ -98,8 +102,15 @@ function CatchFields({
   const [pinMode, setPinMode] = useState<PinMode>(
     initialLatitude != null && initialLongitude != null ? "on" : isEdit ? "off" : "auto",
   );
-  const [note, setNote] = useState("");
+  const [gpsNote, setGpsNote] = useState("");
+  const [captionNote, setCaptionNote] = useState("");
+  const [title, setTitle] = useState(initialTitle);
+  const [description, setDescription] = useState(initialDescription);
   const [localError, setLocalError] = useState("");
+  const titleTouched = useRef(initialTitle.trim().length > 0);
+  const descriptionTouched = useRef(initialDescription.trim().length > 0);
+  const suggestion = useRef({ title: "", description: "" });
+  const captionAbort = useRef<AbortController | null>(null);
 
   function placePin(next: Coord | null, mode: PinMode) {
     setCoords(next);
@@ -139,10 +150,88 @@ function CatchFields({
     };
   }, [preview]);
 
+  useEffect(() => {
+    const abort = captionAbort;
+    return () => {
+      abort.current?.abort();
+    };
+  }, []);
+
+  function applyCaption(payload: CaptionResult) {
+    if (payload.status === "unconfigured") {
+      setCaptionNote("");
+      return;
+    }
+    if (payload.status === "error") {
+      setCaptionNote(payload.error ? "" : "Couldn't suggest a title from this photograph.");
+      if (payload.error) setLocalError(payload.error);
+      return;
+    }
+    const next = fillCaption(
+      { title: "", description: "" },
+      { title: payload.title, description: payload.description },
+      { title: titleTouched.current, description: descriptionTouched.current },
+    );
+    if (!titleTouched.current) {
+      suggestion.current.title = next.title;
+      setTitle(next.title);
+    }
+    if (!descriptionTouched.current) {
+      suggestion.current.description = next.description;
+      setDescription(next.description);
+    }
+    const filled =
+      (!titleTouched.current && next.title.length > 0) ||
+      (!descriptionTouched.current && next.description.length > 0);
+    setCaptionNote(filled ? "Suggested from the photograph. Edit anything that's wrong." : "");
+  }
+
+  async function requestCaption(file: File, controller: AbortController) {
+    try {
+      const body = new FormData();
+      body.set("image", file);
+      const response = await fetch("/log/describe", {
+        method: "POST",
+        body,
+        signal: controller.signal,
+      });
+      if (controller.signal.aborted) return;
+      const payload = (await response.json()) as CaptionResult;
+      if (controller.signal.aborted) return;
+      if (!response.ok && response.status !== 400) {
+        setCaptionNote("Couldn't suggest a title from this photograph.");
+        return;
+      }
+      if (
+        payload.status !== "ok" &&
+        payload.status !== "empty" &&
+        payload.status !== "unconfigured" &&
+        payload.status !== "error"
+      ) {
+        setCaptionNote("Couldn't suggest a title from this photograph.");
+        return;
+      }
+      applyCaption({
+        status: payload.status,
+        title: typeof payload.title === "string" ? payload.title : "",
+        description: typeof payload.description === "string" ? payload.description : "",
+        error: typeof payload.error === "string" ? payload.error : undefined,
+      });
+    } catch (error) {
+      if (controller.signal.aborted || (error instanceof DOMException && error.name === "AbortError")) {
+        return;
+      }
+      setCaptionNote("Couldn't suggest a title from this photograph.");
+    }
+  }
+
   async function onFile(file: File | null) {
     onPickFile();
     setLocalError("");
-    setNote("");
+    setGpsNote("");
+    captionAbort.current?.abort();
+    captionAbort.current = null;
+    setCaptionNote("");
     if (preview) URL.revokeObjectURL(preview);
     if (!file) {
       setPreview(null);
@@ -154,11 +243,17 @@ function CatchFields({
       return;
     }
     setPreview(URL.createObjectURL(file));
+    if (captionEnabled) {
+      const controller = new AbortController();
+      captionAbort.current = controller;
+      setCaptionNote("Reading the photograph…");
+      void requestCaption(file, controller);
+    }
     try {
       const gps = await exifr.gps(file);
       if (gps && typeof gps.latitude === "number" && typeof gps.longitude === "number") {
         placePin({ latitude: gps.latitude, longitude: gps.longitude }, "on");
-        setNote("Location read from the photograph. Move the pin if the swim is off.");
+        setGpsNote("Location read from the photograph. Move the pin if the swim is off.");
         return;
       }
     } catch {
@@ -166,11 +261,11 @@ function CatchFields({
     }
     if (coords) {
       setPinMode("on");
-      setNote("No location in this photograph. The current pin stays until you move or remove it.");
+      setGpsNote("No location in this photograph. The current pin stays until you move or remove it.");
       return;
     }
     setPinMode("auto");
-    setNote("No location in this photograph. Drop a pin, or leave the map and we will check the file again.");
+    setGpsNote("No location in this photograph. Drop a pin, or leave the map and we will check the file again.");
   }
 
   return (
@@ -201,15 +296,30 @@ function CatchFields({
       ) : null}
       <label className="field">
         <span>Title</span>
-        <input name="title" maxLength={120} defaultValue={initialTitle} placeholder="Optional" />
+        <input
+          name="title"
+          maxLength={120}
+          value={title}
+          placeholder="Optional"
+          onChange={(event) => {
+            const value = event.target.value;
+            setTitle(value);
+            titleTouched.current = value !== suggestion.current.title;
+          }}
+        />
       </label>
       <label className="field">
         <span>Description</span>
         <textarea
           name="description"
           maxLength={2000}
-          defaultValue={initialDescription}
+          value={description}
           placeholder="Optional"
+          onChange={(event) => {
+            const value = event.target.value;
+            setDescription(value);
+            descriptionTouched.current = value !== suggestion.current.description;
+          }}
         />
       </label>
       <div className="map-frame">
@@ -218,7 +328,7 @@ function CatchFields({
           value={coords}
           onChange={(next) => {
             placePin(next, "on");
-            setNote("Pin moved.");
+            setGpsNote("Pin moved.");
           }}
         />
       </div>
@@ -249,7 +359,7 @@ function CatchFields({
           className="btn btn-quiet btn-small"
           onClick={() => {
             placePin(null, "off");
-            setNote("Pin removed.");
+            setGpsNote("Pin removed.");
           }}
         >
           Remove pin
@@ -258,7 +368,12 @@ function CatchFields({
           {pending ? "Saving…" : isEdit ? "Save photograph" : "Add photograph"}
         </button>
       </div>
-      {note ? <p className="gps-note">{note}</p> : null}
+      {gpsNote ? <p className="gps-note">{gpsNote}</p> : null}
+      {captionNote ? (
+        <p className="gps-note" aria-live="polite">
+          {captionNote}
+        </p>
+      ) : null}
       {localError ? <p className="error-text" role="alert">{localError}</p> : null}
       {error ? <p className="error-text" role="alert">{error}</p> : null}
       {saved ? <p className="gps-note">{isEdit ? "Saved." : "Added to the log."}</p> : null}
