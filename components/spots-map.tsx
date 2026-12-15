@@ -5,6 +5,12 @@ import type { Layer, Map as LeafletMap, Marker } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { SpotListItem } from "@/components/spots-explorer";
+import {
+  addMapBaseLayer,
+  mapAttribution,
+  supportsWebGL2,
+  type MapBaseKind,
+} from "@/lib/map-base-layer";
 
 const maplibreWorkerUrl = new URL(
   "maplibre-gl/dist/maplibre-gl-worker.mjs",
@@ -13,14 +19,6 @@ const maplibreWorkerUrl = new URL(
 
 const FALLBACK = { latitude: 46.6, longitude: 2.5 };
 const framePadding: [number, number] = [36, 36];
-const attribution =
-  '<a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer">&copy; OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>';
-
-function styleUrl(theme: "light" | "dark") {
-  return theme === "dark"
-    ? "https://tiles.openfreemap.org/styles/dark"
-    : "https://tiles.openfreemap.org/styles/liberty";
-}
 
 function readTheme(): "light" | "dark" {
   return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
@@ -77,6 +75,7 @@ export default function SpotsMap({
   const host = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletMap | null>(null);
   const tileRef = useRef<Layer | null>(null);
+  const baseKindRef = useRef<MapBaseKind>("vector");
   const markersRef = useRef<Marker[]>([]);
   const framedKeyRef = useRef<string | null>(null);
   const seenSelectionRef = useRef<string | null>(null);
@@ -97,55 +96,77 @@ export default function SpotsMap({
     let cancelled = false;
     let observer: MutationObserver | null = null;
     let fitTimer = 0;
+    let preferVector = supportsWebGL2();
 
-    void Promise.all([import("leaflet"), import("maplibre-gl"), import("@maplibre/maplibre-gl-leaflet")]).then(
-      ([L, maplibre, glLeaflet]) => {
-        if (cancelled || !host.current) return;
-        maplibre.setWorkerUrl(maplibreWorkerUrl);
-        const baseLayer = (theme: "light" | "dark") =>
-          glLeaflet.maplibreGL({
-            style: styleUrl(theme),
-            attributionControl: false,
-          });
-        const map = L.map(host.current, {
-          minZoom: 5,
-          zoomAnimation: false,
-          fadeAnimation: false,
+    const setup = preferVector
+      ? Promise.all([import("leaflet"), import("maplibre-gl"), import("@maplibre/maplibre-gl-leaflet")])
+      : import("leaflet").then((L) => [L, null, null] as const);
+
+    void setup.then(([L, maplibre, glLeaflet]) => {
+      if (cancelled || !host.current) return;
+      if (maplibre) maplibre.setWorkerUrl(maplibreWorkerUrl);
+
+      const attachBase = (theme: "light" | "dark") => {
+        const current = mapRef.current;
+        if (!current) return;
+        tileRef.current?.remove();
+        const previous = baseKindRef.current;
+        const next = addMapBaseLayer(current, L, theme, {
+          preferVector,
+          maplibreGL: glLeaflet?.maplibreGL,
         });
-        mapRef.current = map;
-        map.attributionControl.addAttribution(attribution);
-        tileRef.current = baseLayer(readTheme()).addTo(map);
-        const initial = spotsRef.current;
-        if (initial.length === 0 || !frameSpots(map, L, initial)) {
-          map.setView([FALLBACK.latitude, FALLBACK.longitude], 5);
-        } else {
-          framedKeyRef.current = spotKey(initial);
+        tileRef.current = next.layer;
+        baseKindRef.current = next.kind;
+        preferVector = next.kind === "vector";
+        if (previous !== next.kind) {
+          current.attributionControl.removeAttribution(mapAttribution(previous));
+          current.attributionControl.addAttribution(mapAttribution(next.kind));
+        }
+      };
+
+      const map = L.map(host.current, {
+        minZoom: 5,
+        zoomAnimation: false,
+        fadeAnimation: false,
+      });
+      mapRef.current = map;
+      // setView first so Leaflet marks the map loaded; MapLibre onAdd then runs
+      // inside addTo (and our try/catch) instead of later during fitBounds.
+      map.setView([FALLBACK.latitude, FALLBACK.longitude], 5);
+      const base = addMapBaseLayer(map, L, readTheme(), {
+        preferVector,
+        maplibreGL: glLeaflet?.maplibreGL,
+      });
+      tileRef.current = base.layer;
+      baseKindRef.current = base.kind;
+      preferVector = base.kind === "vector";
+      map.attributionControl.addAttribution(mapAttribution(base.kind));
+      const initial = spotsRef.current;
+      if (initial.length > 0 && frameSpots(map, L, initial)) {
+        framedKeyRef.current = spotKey(initial);
+        seenSelectionRef.current = selectedIdRef.current;
+      }
+      fitTimer = window.setTimeout(() => {
+        if (cancelled || mapRef.current !== map) return;
+        map.invalidateSize();
+        const pending = spotsRef.current;
+        const key = spotKey(pending);
+        if (pending.length > 0 && framedKeyRef.current !== key && frameSpots(map, L, pending)) {
+          framedKeyRef.current = key;
           seenSelectionRef.current = selectedIdRef.current;
         }
-        fitTimer = window.setTimeout(() => {
-          if (cancelled || mapRef.current !== map) return;
-          map.invalidateSize();
-          const pending = spotsRef.current;
-          const key = spotKey(pending);
-          if (pending.length > 0 && framedKeyRef.current !== key && frameSpots(map, L, pending)) {
-            framedKeyRef.current = key;
-            seenSelectionRef.current = selectedIdRef.current;
-          }
-        }, 60);
-        setReady((count) => count + 1);
+      }, 60);
+      setReady((count) => count + 1);
 
-        observer = new MutationObserver(() => {
-          const current = mapRef.current;
-          if (!current) return;
-          tileRef.current?.remove();
-          tileRef.current = baseLayer(readTheme()).addTo(current);
-        });
-        observer.observe(document.documentElement, {
-          attributes: true,
-          attributeFilter: ["data-theme"],
-        });
-      },
-    );
+      observer = new MutationObserver(() => {
+        if (!mapRef.current) return;
+        attachBase(readTheme());
+      });
+      observer.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["data-theme"],
+      });
+    });
 
     return () => {
       cancelled = true;

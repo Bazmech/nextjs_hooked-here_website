@@ -170,6 +170,8 @@ function contentSecurityPolicy(input: {
       "https://img.clerk.com",
       clerk,
       "https://tiles.openfreemap.org",
+      // Raster fallback when WebGL2 is unavailable (MapLibre cannot render).
+      "https://tile.openstreetmap.org",
       preview && "https://vercel.live",
       preview && "https://vercel.com",
     ])}`,

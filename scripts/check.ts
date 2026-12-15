@@ -36,6 +36,11 @@ import {
   isOnsleekCspViolation,
 } from "../lib/csp-report.ts";
 import {
+  mapAttribution,
+  rasterTileUrl,
+  vectorStyleUrl,
+} from "../lib/map-base-layer.ts";
+import {
   CSP_REPORT_PATH,
   clerkFrontendApiOrigin,
   securityHeaders,
@@ -311,6 +316,7 @@ assert.ok(directive(policy, "connect-src").includes("https://tiles.openfreemap.o
 assert.ok(directive(policy, "connect-src").includes("https://*.protect.clerk.com:*"));
 assert.ok(directive(policy, "connect-src").includes("https://o123.ingest.de.sentry.io"));
 assert.ok(directive(policy, "img-src").includes("https://tiles.openfreemap.org"));
+assert.ok(directive(policy, "img-src").includes("https://tile.openstreetmap.org"));
 assert.ok(directive(policy, "worker-src").includes("blob:"));
 assert.equal(directive(policy, "frame-ancestors").join(" "), "'none'");
 assert.equal(directive(policy, "object-src").join(" "), "'none'");
@@ -477,6 +483,13 @@ for (const spot of fishingSpotsFr) {
   if (spot.websiteUrl) assert.equal(safeWebsiteUrl(spot.websiteUrl), spot.websiteUrl);
 }
 assert.equal(franceSpotKindLabel("private"), "Private");
+
+assert.equal(vectorStyleUrl("light"), "https://tiles.openfreemap.org/styles/liberty");
+assert.equal(vectorStyleUrl("dark"), "https://tiles.openfreemap.org/styles/dark");
+assert.ok(rasterTileUrl("light").includes("tile.openstreetmap.org"));
+assert.ok(mapAttribution("vector").includes("OpenFreeMap"));
+assert.ok(mapAttribution("raster").includes("openstreetmap.org/copyright"));
+assert.equal(mapAttribution("raster").includes("OpenFreeMap"), false);
 
 console.log(
   "branch keys, image resize, caption, listing cover, log export, security headers, public listing, and fishing spots ok",
