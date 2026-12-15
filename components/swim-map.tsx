@@ -4,6 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import type { Layer, Map as LeafletMap, Marker } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import "maplibre-gl/dist/maplibre-gl.css";
+import {
+  addMapBaseLayer,
+  mapAttribution,
+  supportsWebGL2,
+  type MapBaseKind,
+} from "@/lib/map-base-layer";
 
 const maplibreWorkerUrl = new URL(
   "maplibre-gl/dist/maplibre-gl-worker.mjs",
@@ -23,14 +29,6 @@ const UK = { latitude: 52.8, longitude: -1.5 };
 const logViewMaxZoom = 16;
 // Keeps the pin, including its halo, inside the frame edge.
 const logViewPadding: [number, number] = [36, 36];
-const attribution =
-  '<a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer">&copy; OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>';
-
-function styleUrl(theme: "light" | "dark") {
-  return theme === "dark"
-    ? "https://tiles.openfreemap.org/styles/dark"
-    : "https://tiles.openfreemap.org/styles/liberty";
-}
 
 function readTheme(): "light" | "dark" {
   return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
@@ -136,6 +134,7 @@ export default function SwimMap({
   const host = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletMap | null>(null);
   const tileRef = useRef<Layer | null>(null);
+  const baseKindRef = useRef<MapBaseKind>("vector");
   const markersRef = useRef<Marker[]>([]);
   const markersByIdRef = useRef<Map<string, Marker>>(new Map());
   const framedKeyRef = useRef<string | null>(null);
@@ -162,61 +161,83 @@ export default function SwimMap({
     let cancelled = false;
     let observer: MutationObserver | null = null;
     let fitTimer = 0;
+    let preferVector = supportsWebGL2();
 
-    void Promise.all([import("leaflet"), import("maplibre-gl"), import("@maplibre/maplibre-gl-leaflet")]).then(
-      ([L, maplibre, glLeaflet]) => {
-        if (cancelled || !host.current) return;
-        maplibre.setWorkerUrl(maplibreWorkerUrl);
-        const baseLayer = (theme: "light" | "dark") =>
-          glLeaflet.maplibreGL({
-            style: styleUrl(theme),
-            attributionControl: false,
-          });
-        const map = L.map(host.current, {
-          scrollWheelZoom: false,
-          minZoom: 1,
-          zoomAnimation: false,
-          fadeAnimation: false,
+    const setup = preferVector
+      ? Promise.all([import("leaflet"), import("maplibre-gl"), import("@maplibre/maplibre-gl-leaflet")])
+      : import("leaflet").then((L) => [L, null, null] as const);
+
+    void setup.then(([L, maplibre, glLeaflet]) => {
+      if (cancelled || !host.current) return;
+      if (maplibre) maplibre.setWorkerUrl(maplibreWorkerUrl);
+
+      const attachBase = (theme: "light" | "dark") => {
+        const current = mapRef.current;
+        if (!current) return;
+        tileRef.current?.remove();
+        const previous = baseKindRef.current;
+        const next = addMapBaseLayer(current, L, theme, {
+          preferVector,
+          maplibreGL: glLeaflet?.maplibreGL,
         });
-        mapRef.current = map;
-        map.attributionControl.addAttribution(attribution);
-        tileRef.current = baseLayer(readTheme()).addTo(map);
-        const initialPoints = pointsRef.current;
-        if (initialPoints.length > 0 && frameLogPins(map, L, initialPoints)) {
-          framedKeyRef.current = pointFrameKey(initialPoints);
-          seenSelectionRef.current = selectedIdRef.current;
-        } else {
-          map.setView([UK.latitude, UK.longitude], 6);
+        tileRef.current = next.layer;
+        baseKindRef.current = next.kind;
+        preferVector = next.kind === "vector";
+        if (previous !== next.kind) {
+          current.attributionControl.removeAttribution(mapAttribution(previous));
+          current.attributionControl.addAttribution(mapAttribution(next.kind));
         }
-        fitTimer = window.setTimeout(() => {
-          const current = mapRef.current;
-          if (!current || cancelled) return;
-          const before = current.getSize();
-          current.invalidateSize();
-          const after = current.getSize();
-          const pending = pointsRef.current;
-          if (pending.length === 0) return;
-          const key = pointFrameKey(pending);
-          const sizeChanged = before.x !== after.x || before.y !== after.y;
-          if ((framedKeyRef.current !== key || sizeChanged) && frameLogPins(current, L, pending)) {
-            framedKeyRef.current = key;
-            seenSelectionRef.current = selectedIdRef.current;
-          }
-        }, 60);
-        setReady((count) => count + 1);
+      };
 
-        observer = new MutationObserver(() => {
-          const current = mapRef.current;
-          if (!current) return;
-          tileRef.current?.remove();
-          tileRef.current = baseLayer(readTheme()).addTo(current);
-        });
-        observer.observe(document.documentElement, {
-          attributes: true,
-          attributeFilter: ["data-theme"],
-        });
-      },
-    );
+      const map = L.map(host.current, {
+        scrollWheelZoom: false,
+        minZoom: 1,
+        zoomAnimation: false,
+        fadeAnimation: false,
+      });
+      mapRef.current = map;
+      // setView first so Leaflet marks the map loaded; MapLibre onAdd then runs
+      // inside addTo (and our try/catch) instead of later during fitBounds.
+      map.setView([UK.latitude, UK.longitude], 6);
+      const initial = addMapBaseLayer(map, L, readTheme(), {
+        preferVector,
+        maplibreGL: glLeaflet?.maplibreGL,
+      });
+      tileRef.current = initial.layer;
+      baseKindRef.current = initial.kind;
+      preferVector = initial.kind === "vector";
+      map.attributionControl.addAttribution(mapAttribution(initial.kind));
+      const initialPoints = pointsRef.current;
+      if (initialPoints.length > 0 && frameLogPins(map, L, initialPoints)) {
+        framedKeyRef.current = pointFrameKey(initialPoints);
+        seenSelectionRef.current = selectedIdRef.current;
+      }
+      fitTimer = window.setTimeout(() => {
+        const current = mapRef.current;
+        if (!current || cancelled) return;
+        const before = current.getSize();
+        current.invalidateSize();
+        const after = current.getSize();
+        const pending = pointsRef.current;
+        if (pending.length === 0) return;
+        const key = pointFrameKey(pending);
+        const sizeChanged = before.x !== after.x || before.y !== after.y;
+        if ((framedKeyRef.current !== key || sizeChanged) && frameLogPins(current, L, pending)) {
+          framedKeyRef.current = key;
+          seenSelectionRef.current = selectedIdRef.current;
+        }
+      }, 60);
+      setReady((count) => count + 1);
+
+      observer = new MutationObserver(() => {
+        if (!mapRef.current) return;
+        attachBase(readTheme());
+      });
+      observer.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["data-theme"],
+      });
+    });
 
     return () => {
       cancelled = true;
