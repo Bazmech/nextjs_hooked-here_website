@@ -1,11 +1,13 @@
 /**
  * Response headers for every route.
  *
- * The content security policy is report-only. Browsers send violations to
- * Sentry and still load the page, so the allowlist can be corrected from
- * those reports before the policy is enforced. Nonces are not used: a nonce
- * is new on every request, and this app prerenders a static shell.
+ * The content security policy is enforced. Browsers report violations to
+ * /csp-report, which forwards them to Sentry after dropping the Onsleek
+ * extension. Nonces are not used: a nonce is new on every request, and this
+ * app prerenders a static shell.
  */
+
+export const CSP_REPORT_PATH = "/csp-report";
 
 export type SecurityHeader = {
   key: string;
@@ -28,19 +30,20 @@ export function securityHeaders(env: SecurityHeaderEnv = {}): SecurityHeader[] {
     release: env.release,
   });
   const clerkOrigin = clerkFrontendApiOrigin(env.clerkPublishableKey);
+  const reportPath = report ? CSP_REPORT_PATH : null;
   const headers: SecurityHeader[] = [
     {
-      key: "Content-Security-Policy-Report-Only",
+      key: "Content-Security-Policy",
       value: contentSecurityPolicy({
         nodeEnv: env.nodeEnv,
         vercelEnv: env.vercelEnv,
         clerkOrigin,
         sentryOrigin: report?.origin ?? null,
-        reportUrl: report?.url ?? null,
+        reportUrl: reportPath,
       }),
     },
     { key: "X-Content-Type-Options", value: "nosniff" },
-    // frame-ancestors in a report-only policy is not enforced.
+    // Older browsers ignore frame-ancestors and honor this instead.
     { key: "X-Frame-Options", value: "DENY" },
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
     {
@@ -59,18 +62,18 @@ export function securityHeaders(env: SecurityHeaderEnv = {}): SecurityHeader[] {
     });
   }
 
-  if (report) {
+  if (reportPath) {
     headers.push(
       {
         key: "Reporting-Endpoints",
-        value: `${REPORT_GROUP}="${report.url}"`,
+        value: `${REPORT_GROUP}="${reportPath}"`,
       },
       {
         key: "Report-To",
         value: JSON.stringify({
           group: REPORT_GROUP,
           max_age: 10886400,
-          endpoints: [{ url: report.url }],
+          endpoints: [{ url: reportPath }],
           include_subdomains: true,
         }),
       },
