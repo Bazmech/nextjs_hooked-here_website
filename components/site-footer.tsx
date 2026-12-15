@@ -10,6 +10,7 @@ export function SiteFooter() {
           <p style={{ margin: 0 }}>Hooked Here keeps the photograph with the place.</p>
           <nav className="footer-links" aria-label="Footer">
             <Link href="/spots">Fishing spots</Link>
+            <Link href="/clubs">Clubs</Link>
             <Link href="/catchlog">Public catch log</Link>
             <Link href="/terms">Terms</Link>
           </nav>

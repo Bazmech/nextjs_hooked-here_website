@@ -15,6 +15,7 @@ export function SiteHeader() {
         <Wordmark />
         <SiteNav>
           <Link href="/spots">Fishing spots</Link>
+          <Link href="/clubs">Clubs</Link>
           <Link href="/catchlog">Catch log</Link>
           {ready ? <AuthControls /> : <Link href="/sign-in">Sign in</Link>}
         </SiteNav>
