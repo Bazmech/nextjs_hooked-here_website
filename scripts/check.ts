@@ -30,7 +30,17 @@ import {
   publicListingMembershipChanged,
   publicLogPageTag,
 } from "../lib/public-catch-log.ts";
-import { clerkFrontendApiOrigin, securityHeaders, sentrySecurityReport } from "../lib/security-headers.ts";
+import {
+  filterCspReportPayload,
+  isCspReportContentType,
+  isOnsleekCspViolation,
+} from "../lib/csp-report.ts";
+import {
+  CSP_REPORT_PATH,
+  clerkFrontendApiOrigin,
+  securityHeaders,
+  sentrySecurityReport,
+} from "../lib/security-headers.ts";
 import { cleanPlaceName, cleanWebsiteUrl } from "../lib/validators.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -289,8 +299,8 @@ const production = securityHeaders({
   clerkPublishableKey: clerkKey,
   release: "abc123",
 });
-const policy = production.find((header) => header.key === "Content-Security-Policy-Report-Only")?.value ?? "";
-assert.equal(production.some((header) => header.key === "Content-Security-Policy"), false);
+const policy = production.find((header) => header.key === "Content-Security-Policy")?.value ?? "";
+assert.equal(production.some((header) => header.key === "Content-Security-Policy-Report-Only"), false);
 assert.equal(directive(policy, "script-src").includes("'unsafe-eval'"), false);
 assert.equal(directive(policy, "script-src").includes("https:"), false);
 assert.equal(directive(policy, "script-src").includes("http:"), false);
@@ -305,11 +315,16 @@ assert.ok(directive(policy, "worker-src").includes("blob:"));
 assert.equal(directive(policy, "frame-ancestors").join(" "), "'none'");
 assert.equal(directive(policy, "object-src").join(" "), "'none'");
 assert.equal(directive(policy, "script-src").includes("https://vercel.live"), false);
-assert.ok(policy.includes(`report-uri ${report?.url}`));
+assert.ok(policy.includes(`report-uri ${CSP_REPORT_PATH}`));
+assert.equal(policy.includes("sentry_key"), false);
 assert.ok(policy.endsWith("report-to csp-endpoint"));
 assert.equal(
   production.find((header) => header.key === "Reporting-Endpoints")?.value,
-  `csp-endpoint="${report?.url}"`,
+  `csp-endpoint="${CSP_REPORT_PATH}"`,
+);
+assert.equal(
+  production.find((header) => header.key === "Report-To")?.value.includes(`"url":"${CSP_REPORT_PATH}"`),
+  true,
 );
 assert.equal(production.find((header) => header.key === "X-Frame-Options")?.value, "DENY");
 assert.equal(production.find((header) => header.key === "X-Content-Type-Options")?.value, "nosniff");
@@ -328,8 +343,7 @@ assert.match(
 for (const header of production) assert.equal(/[\r\n]/.test(header.value), false);
 
 const development = securityHeaders({ nodeEnv: "development", sentryDsn: dsn, clerkPublishableKey: clerkKey });
-const devPolicy =
-  development.find((header) => header.key === "Content-Security-Policy-Report-Only")?.value ?? "";
+const devPolicy = development.find((header) => header.key === "Content-Security-Policy")?.value ?? "";
 assert.ok(directive(devPolicy, "script-src").includes("'unsafe-eval'"));
 assert.ok(directive(devPolicy, "script-src").includes("https://va.vercel-scripts.com"));
 assert.equal(
@@ -338,8 +352,7 @@ assert.equal(
 );
 
 const preview = securityHeaders({ nodeEnv: "production", vercelEnv: "preview", clerkPublishableKey: clerkKey });
-const previewPolicy =
-  preview.find((header) => header.key === "Content-Security-Policy-Report-Only")?.value ?? "";
+const previewPolicy = preview.find((header) => header.key === "Content-Security-Policy")?.value ?? "";
 assert.ok(directive(previewPolicy, "script-src").includes("https://vercel.live"));
 assert.ok(directive(previewPolicy, "connect-src").includes("wss://ws-us3.pusher.com"));
 assert.ok(directive(previewPolicy, "font-src").includes("https://assets.vercel.com"));
@@ -351,6 +364,82 @@ const poisoned = securityHeaders({
   sentryDsn: "https://publickey@o123.ingest.sentry.io/456\r\nX-Evil: 1",
 });
 assert.equal(poisoned.some((header) => header.key === "Report-To"), false);
+
+assert.equal(isCspReportContentType("application/csp-report"), true);
+assert.equal(isCspReportContentType("application/reports+json; charset=utf-8"), true);
+assert.equal(isCspReportContentType("application/json"), false);
+assert.equal(
+  isOnsleekCspViolation({
+    blockedUri: "https://api.onsleek.ai/v1/allowlist-websites",
+    effectiveDirective: "connect-src",
+  }),
+  true,
+);
+assert.equal(
+  isOnsleekCspViolation({
+    blockedUri: "https://api.onsleek.ai/v1/shopify-detection-rules",
+    effectiveDirective: "connect-src",
+  }),
+  true,
+);
+assert.equal(isOnsleekCspViolation({ blockedUri: "data", effectiveDirective: "font-src" }), true);
+assert.equal(isOnsleekCspViolation({ blockedUri: "data:font/woff2;base64,AA", effectiveDirective: "font-src 'self'" }), true);
+assert.equal(isOnsleekCspViolation({ blockedUri: "data", effectiveDirective: "script-src" }), false);
+assert.equal(isOnsleekCspViolation({ blockedUri: "data", effectiveDirective: "" }), false);
+assert.equal(
+  isOnsleekCspViolation({ blockedUri: "https://tiles.openfreemap.org/planet", effectiveDirective: "connect-src" }),
+  false,
+);
+assert.equal(isOnsleekCspViolation({ blockedUri: "https://onsleek.ai.evil.com/v1", effectiveDirective: "connect-src" }), false);
+assert.equal(isOnsleekCspViolation({ blockedUri: "https://notonsleek.ai/", effectiveDirective: "connect-src" }), false);
+
+const onsleekLegacy = {
+  "csp-report": {
+    "blocked-uri": "https://api.onsleek.ai/v1/allowlist-websites",
+    "effective-directive": "connect-src",
+  },
+};
+assert.equal(filterCspReportPayload(onsleekLegacy).action, "drop");
+const fontLegacy = {
+  "csp-report": { "blocked-uri": "data", "violated-directive": "font-src 'self'" },
+};
+assert.equal(filterCspReportPayload(fontLegacy).action, "drop");
+const realLegacy = {
+  "csp-report": {
+    "blocked-uri": "https://example.com/app.js",
+    "effective-directive": "script-src",
+  },
+};
+const forwardedLegacy = filterCspReportPayload(realLegacy);
+assert.equal(forwardedLegacy.action, "forward");
+if (forwardedLegacy.action === "forward") {
+  assert.equal(forwardedLegacy.contentType, "application/csp-report");
+  assert.equal(forwardedLegacy.body.includes("example.com"), true);
+}
+const mixed = filterCspReportPayload([
+  {
+    type: "csp-violation",
+    body: { blockedURL: "https://api.onsleek.ai/v1/shopify-detection-rules", effectiveDirective: "connect-src" },
+  },
+  {
+    type: "csp-violation",
+    body: { blockedURL: "data", effectiveDirective: "font-src" },
+  },
+  {
+    type: "csp-violation",
+    body: { blockedURL: "https://example.com/style.css", effectiveDirective: "style-src" },
+  },
+  { type: "deprecation", body: { id: "ignore-me" } },
+]);
+assert.equal(mixed.action, "forward");
+if (mixed.action === "forward") {
+  assert.equal(mixed.contentType, "application/reports+json");
+  assert.equal(mixed.body.includes("onsleek"), false);
+  assert.equal(mixed.body.includes("example.com/style.css"), true);
+  assert.equal(mixed.body.includes("ignore-me"), false);
+}
+assert.equal(filterCspReportPayload([{ type: "csp-violation", body: { blockedURL: "data", effectiveDirective: "font-src" } }]).action, "drop");
+assert.equal(filterCspReportPayload({ nope: true }).action, "drop");
 
 assert.equal(fishingRegions.find((region) => region.code === "UK")?.href, "/spots/uk");
 assert.equal(fishingRegions.find((region) => region.code === "FR")?.href, "/spots/fr");
