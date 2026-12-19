@@ -952,16 +952,92 @@ a { color: inherit; }
   background: var(--ink);
   box-shadow: 0 0 0 5px color-mix(in srgb, var(--ink) 28%, transparent);
 }
+.spot-pin.is-lake {
+  background: var(--water);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--water) 35%, transparent);
+}
+.spot-pin.is-river {
+  background: var(--reed);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--reed) 35%, transparent);
+}
+.spot-pin.is-canal {
+  background: var(--brass);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--brass) 35%, transparent);
+}
+.spot-pin.is-closed {
+  background: var(--muted);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--muted) 35%, transparent);
+}
 .spot-pin.is-selected {
   background: var(--reed);
   box-shadow: 0 0 0 6px color-mix(in srgb, var(--reed) 40%, transparent);
+}
+.badge-lake { color: var(--water); }
+.badge-river { color: var(--reed); }
+.badge-canal { color: var(--brass); }
+.badge-club { color: var(--water); }
+.badge-closed {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+}
+.spots-detail .badge + .badge { margin-left: 0.35rem; }
+.water-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 0.9rem;
+  list-style: none;
+  margin: 0.7rem 0 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.water-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.water-legend .spot-pin {
+  width: 10px;
+  height: 10px;
+  box-shadow: none;
+  border-width: 1px;
+}
+.leaflet-overlay-pane path.water-line-river {
+  stroke: var(--reed) !important;
+  fill: none;
+}
+.leaflet-overlay-pane path.water-line-canal {
+  stroke: var(--brass) !important;
+  fill: none;
+}
+.leaflet-overlay-pane path.water-line {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.leaflet-overlay-pane path.water-line.is-selected {
+  stroke-width: 8px;
+}
+.leaflet-overlay-pane path.water-area-lake {
+  stroke: var(--water) !important;
+  fill: var(--water) !important;
+  fill-opacity: 0.38 !important;
+  stroke-width: 2px;
+}
+.leaflet-overlay-pane path.water-area-lake.is-selected {
+  fill-opacity: 0.62 !important;
+  stroke-width: 3px;
 }
 .badge-public,
 .badge-private,
 .badge-federal,
 .badge-trout-park,
 .badge-night,
-.badge-reservoir {
+.badge-reservoir,
+.badge-lake,
+.badge-river,
+.badge-canal,
+.badge-club,
+.badge-closed {
   flex: 0 0 auto;
 }
 .badge-public { color: var(--reed); }
@@ -1246,6 +1322,8 @@ a { color: inherit; }
 .legal-updated { margin-top: 2rem; font-size: 0.92rem; }
 
 @media (max-width: 860px) {
+  .section-head { flex-wrap: wrap; align-items: start; }
+  .section-head > .lede { flex-basis: 100%; }
   .hero, .steps, .split, .ledger-row, .spots-layout { grid-template-columns: 1fr; }
   .spots-layout { min-height: 0; }
   .spots-panel { max-height: 22rem; }

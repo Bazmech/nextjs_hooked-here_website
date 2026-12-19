@@ -14,6 +14,9 @@ import {
   logExportToJson,
   parseExportFormat,
 } from "../lib/export.ts";
+import { waterKindLabel } from "../lib/club-waters.ts";
+import { findClub, fishingClubs } from "../lib/clubs.ts";
+import { leedsDasaWaters, watersForClub } from "../lib/leeds-dasa-waters.ts";
 import { fishingRegions } from "../lib/fishing-regions.ts";
 import { fishingSpots } from "../lib/fishing-spots.ts";
 import {
@@ -484,6 +487,38 @@ const southfield = fishingSpots.find((spot) => spot.id === "southfield-reservoir
 assert.equal(southfield?.kind, "reservoir");
 assert.equal(southfield?.note, "DN14 9AB");
 assert.equal(southfield?.websiteUrl, "https://ddaa.co.uk/southfield-resevoirs/");
+
+assert.equal(fishingClubs.length, 1);
+assert.equal(findClub("leeds-and-district-asa")?.name, "Leeds and District Amalgamated Society of Anglers");
+assert.equal(watersForClub("leeds-and-district-asa"), leedsDasaWaters);
+assert.equal(watersForClub("missing"), null);
+const waterIds = new Set(leedsDasaWaters.map((water) => water.id));
+assert.equal(waterIds.size, leedsDasaWaters.length);
+assert.equal(leedsDasaWaters.filter((water) => water.kind === "lake").length, 10);
+assert.equal(leedsDasaWaters.filter((water) => water.kind === "river").length, 34);
+assert.equal(leedsDasaWaters.filter((water) => water.kind === "canal").length, 2);
+assert.equal(waterKindLabel("lake"), "Lake");
+assert.equal(waterKindLabel("river"), "River stretch");
+assert.equal(waterKindLabel("canal"), "Canal stretch");
+const closed = leedsDasaWaters.find((water) => water.id === "barwick");
+assert.equal(closed?.closed, true);
+assert.equal(closed?.paths.length, 0);
+for (const water of leedsDasaWaters) {
+  assert.ok(water.name.trim().length > 0);
+  assert.equal(water.id, water.id.trim());
+  assert.ok(water.latitude >= 53.6 && water.latitude <= 54.4);
+  assert.ok(water.longitude >= -2 && water.longitude <= -0.8);
+  assert.equal(safeWebsiteUrl(water.sourceUrl), water.sourceUrl);
+  if (water.kind === "lake" && water.paths.length === 0) continue;
+  assert.ok(water.paths.length > 0);
+  for (const path of water.paths) {
+    assert.ok(path.length >= 2);
+    for (const point of path) {
+      assert.ok(point[0] >= 53.6 && point[0] <= 54.4);
+      assert.ok(point[1] >= -2 && point[1] <= -0.8);
+    }
+  }
+}
 
 const frIds = new Set(fishingSpotsFr.map((spot) => spot.id));
 assert.equal(frIds.size, fishingSpotsFr.length);

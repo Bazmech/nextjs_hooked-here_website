@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { safeWebsiteUrl, websiteHost } from "@/lib/format";
 
@@ -12,6 +13,7 @@ export type SpotListItem = {
   kind: string;
   note: string | null;
   websiteUrl: string | null;
+  href?: string | null;
 };
 
 const SpotsMap = dynamic(() => import("@/components/spots-map"), {
@@ -34,10 +36,12 @@ export function SpotsExplorer({
   spots,
   kindLabels,
   searchPlaceholder = "Sunrise lakes, Barston…",
+  mapLabel = "Map of fishing spots",
 }: {
   spots: readonly SpotListItem[];
   kindLabels?: Readonly<Record<string, string>>;
   searchPlaceholder?: string;
+  mapLabel?: string;
 }) {
   const [query, setQuery] = useState("");
   const [kindFilter, setKindFilter] = useState("all");
@@ -134,6 +138,13 @@ export function SpotsExplorer({
                 </a>
               </p>
             ) : null}
+            {selected.href ? (
+              <p>
+                <Link className="place-link" href={selected.href}>
+                  Open the waters
+                </Link>
+              </p>
+            ) : null}
             <button
               type="button"
               className="btn btn-quiet btn-small"
@@ -167,7 +178,7 @@ export function SpotsExplorer({
           </ul>
         )}
       </section>
-      <div className="spots-map" role="region" aria-label="Map of fishing spots">
+      <div className="spots-map" role="region" aria-label={mapLabel}>
         <SpotsMap spots={visible} selectedId={selected?.id ?? null} onSelect={selectSpot} />
       </div>
     </div>
