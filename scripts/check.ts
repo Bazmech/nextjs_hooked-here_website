@@ -321,6 +321,7 @@ assert.ok(directive(policy, "worker-src").includes("blob:"));
 assert.equal(directive(policy, "frame-ancestors").join(" "), "'none'");
 assert.equal(directive(policy, "object-src").join(" "), "'none'");
 assert.equal(directive(policy, "script-src").includes("https://vercel.live"), false);
+assert.ok(policy.includes("upgrade-insecure-requests"));
 assert.ok(policy.includes(`report-uri ${CSP_REPORT_PATH}`));
 assert.equal(policy.includes("sentry_key"), false);
 assert.ok(policy.endsWith("report-to csp-endpoint"));
@@ -344,7 +345,11 @@ assert.equal(
 );
 assert.match(
   production.find((header) => header.key === "Permissions-Policy")?.value ?? "",
-  /camera=\(\).*microphone=\(\).*geolocation=\(\)/,
+  /camera=\(\).*microphone=\(\).*geolocation=\(\).*browsing-topics=\(\)/,
+);
+assert.equal(
+  production.find((header) => header.key === "Cross-Origin-Resource-Policy")?.value,
+  "same-origin",
 );
 for (const header of production) assert.equal(/[\r\n]/.test(header.value), false);
 
@@ -352,6 +357,7 @@ const development = securityHeaders({ nodeEnv: "development", sentryDsn: dsn, cl
 const devPolicy = development.find((header) => header.key === "Content-Security-Policy")?.value ?? "";
 assert.ok(directive(devPolicy, "script-src").includes("'unsafe-eval'"));
 assert.ok(directive(devPolicy, "script-src").includes("https://va.vercel-scripts.com"));
+assert.equal(devPolicy.includes("upgrade-insecure-requests"), false);
 assert.equal(
   development.some((header) => header.key === "Strict-Transport-Security"),
   false,
@@ -362,6 +368,7 @@ const previewPolicy = preview.find((header) => header.key === "Content-Security-
 assert.ok(directive(previewPolicy, "script-src").includes("https://vercel.live"));
 assert.ok(directive(previewPolicy, "connect-src").includes("wss://ws-us3.pusher.com"));
 assert.ok(directive(previewPolicy, "font-src").includes("https://assets.vercel.com"));
+assert.ok(previewPolicy.includes("upgrade-insecure-requests"));
 assert.equal(previewPolicy.includes("report-uri"), false);
 assert.equal(preview.some((header) => header.key === "Report-To"), false);
 

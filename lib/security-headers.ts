@@ -48,10 +48,12 @@ export function securityHeaders(env: SecurityHeaderEnv = {}): SecurityHeader[] {
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
     {
       key: "Permissions-Policy",
-      value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+      value:
+        "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()",
     },
     // Clerk's social sign-in opens a popup that must be able to return.
     { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
+    { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
     { key: "X-Permitted-Cross-Domain-Policies", value: "none" },
   ];
 
@@ -204,6 +206,11 @@ function contentSecurityPolicy(input: {
       preview && "https://vercel.live",
     ])}`,
   ];
+
+  // Local `next dev` is plain HTTP, so this upgrade would break asset loads.
+  if (!development) {
+    directives.push("upgrade-insecure-requests");
+  }
 
   if (input.reportUrl) {
     directives.push(`report-uri ${input.reportUrl}`, `report-to ${REPORT_GROUP}`);

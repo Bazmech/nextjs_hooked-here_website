@@ -3,6 +3,7 @@ import { withSentryConfig } from "@sentry/nextjs/config";
 import { securityHeaders } from "./lib/security-headers";
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   experimental: {
     agentFeedback: true,
     serverActions: {
