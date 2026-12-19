@@ -1,0 +1,25 @@
+# Hooked Here
+
+> A catch log for course fishing and every other kind of angling. Photograph the fish, pin the swim, and keep the story with the place.
+
+Hooked Here keeps the photograph with the place. A log starts private. Public logs appear on the catch log. Every log also has a share address that opens it for anyone who has the link.
+
+Only the photograph is required. A title, a note, and a map pin are optional. If the photograph has a location, that becomes the starting pin.
+
+An account is needed to open a log and add photographs. Signed-in pages under `/log` belong to the angler who owns them. Share addresses under `/s/` open a log for whoever holds the link.
+
+Country maps live at `/spots/{country}` for each country shown on the fishing spots page. Public logs live at `/catchlog/{id}` and are listed on the catch log and in the sitemap.
+
+## Pages
+
+- [Home](/): What Hooked Here is and how a log works
+- [Fishing spots](/spots): Countries with maps of fishing places
+- [United Kingdom](/spots/uk): Fisheries and reservoirs in the United Kingdom
+- [France](/spots/fr): Public waters, private ticket lakes, federal carpodromes, trout parks, and night stretches in France
+- [Catch log](/catchlog): Public catch logs, with photographs, notes, and the swims they came from
+- [Terms](/terms): Ownership of photographs, what may be uploaded, public logs, share links, and accounts
+
+## Discovery
+
+- [Sitemap](/sitemap.xml): Indexable pages, including country maps and public logs
+- [Robots](/robots.txt): Crawl rules for this site

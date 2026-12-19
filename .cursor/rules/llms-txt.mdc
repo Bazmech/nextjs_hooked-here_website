@@ -1,0 +1,27 @@
+---
+description: Keep public/llms.txt and app/sitemap.ts in sync when pages are added, renamed, or removed
+alwaysApply: true
+---
+
+# llms.txt and sitemap
+
+`public/llms.txt` is the site index for agents, served at `/llms.txt`. Follow the [llms.txt](https://llmstxt.org/) format: H1 title, blockquote summary, then H2 sections of `[name](url): description` links.
+
+`app/sitemap.ts` is the public sitemap, served at `/sitemap.xml`. Static public pages are listed in the `routes` array. Country maps and public logs are added from the database.
+
+When you add, rename, or remove a page, update both `public/llms.txt` and `app/sitemap.ts` in the same change.
+
+- Add a `llms.txt` link for every new public page, using the page title and a short description of what it contains.
+- Add the same public page to the `routes` array in `app/sitemap.ts`, with a fitting `changeFrequency` and `priority`.
+- Keep `llms.txt` and the sitemap on the same public routes.
+- For data-driven routes such as `/spots/[country]` and `/catchlog/[id]`, keep the index page in `llms.txt` and describe the URL pattern. List a country map in `llms.txt` only when it is a stable named destination such as `/spots/uk`. Leave those generated URLs to the existing sitemap loops.
+- Leave signed-in pages under `/log`, share links under `/s/`, sign-in, register, media, and download routes out of both files. Mention those patterns in the `llms.txt` summary when they help an agent understand the site.
+- Remove or rewrite the matching `llms.txt` entry and sitemap route when a page is renamed or deleted.
+
+```markdown
+- [Fishing spots](/spots): Countries with maps of fishing places
+```
+
+```ts
+{ url: `${base}/spots`, changeFrequency: "monthly", priority: 0.8 },
+```
