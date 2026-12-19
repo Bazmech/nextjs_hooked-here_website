@@ -20,7 +20,10 @@ export default clerkConfigured()
 
 export const config = {
   matcher: [
-    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
+    // Skip only Next internals. Missing static-looking paths still render the
+    // app shell, and <Show> in the header calls auth(), which throws unless
+    // clerkMiddleware ran for that request.
+    "/((?!_next/static|_next/image).*)",
     "/(api|trpc)(.*)",
     "/__clerk/(.*)",
   ],
