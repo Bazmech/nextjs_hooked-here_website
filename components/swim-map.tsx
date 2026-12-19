@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Layer, Map as LeafletMap, Marker } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import "maplibre-gl/dist/maplibre-gl.css";
+import { isFiniteLatLng } from "@/lib/coords";
 import {
   addMapBaseLayer,
   mapAttribution,
@@ -74,18 +75,24 @@ function pinLabel(point: MapPoint, onOpen: (id: string) => void) {
   return body;
 }
 
+function finitePoints(points: MapPoint[]) {
+  return points.filter((point) => isFiniteLatLng(point.latitude, point.longitude));
+}
+
 function pointFrameKey(points: MapPoint[]) {
-  return points
+  return finitePoints(points)
     .map((point) => `${point.id}:${point.latitude.toFixed(5)}:${point.longitude.toFixed(5)}`)
     .join("|");
 }
 
 function frameLogPins(map: LeafletMap, L: LeafletLibrary, points: MapPoint[]) {
+  const finite = finitePoints(points);
+  if (finite.length === 0) return false;
   map.invalidateSize();
   const size = map.getSize();
   if (size.x < logViewPadding[0] * 2 + 48 || size.y < logViewPadding[1] * 2 + 48) return false;
   map.fitBounds(
-    L.latLngBounds(points.map((point) => [point.latitude, point.longitude] as [number, number])),
+    L.latLngBounds(finite.map((point) => [point.latitude, point.longitude] as [number, number])),
     {
       padding: logViewPadding,
       maxZoom: logViewMaxZoom,
@@ -111,7 +118,9 @@ function centersWithoutClipping(
     [center.x - halfX + logViewPadding[0], center.y - halfY + logViewPadding[1]],
     [center.x + halfX - logViewPadding[0], center.y + halfY - logViewPadding[1]],
   );
-  return points.every((point) => view.contains(map.project([point.latitude, point.longitude], zoom)));
+  return finitePoints(points).every((point) =>
+    view.contains(map.project([point.latitude, point.longitude], zoom)),
+  );
 }
 
 export default function SwimMap({
@@ -207,7 +216,7 @@ export default function SwimMap({
       baseKindRef.current = initial.kind;
       preferVector = initial.kind === "vector";
       map.attributionControl.addAttribution(mapAttribution(initial.kind));
-      const initialPoints = pointsRef.current;
+      const initialPoints = finitePoints(pointsRef.current);
       if (initialPoints.length > 0 && frameLogPins(map, L, initialPoints)) {
         framedKeyRef.current = pointFrameKey(initialPoints);
         seenSelectionRef.current = selectedIdRef.current;
@@ -218,7 +227,7 @@ export default function SwimMap({
         const before = current.getSize();
         current.invalidateSize();
         const after = current.getSize();
-        const pending = pointsRef.current;
+        const pending = finitePoints(pointsRef.current);
         if (pending.length === 0) return;
         const key = pointFrameKey(pending);
         const sizeChanged = before.x !== after.x || before.y !== after.y;
@@ -282,7 +291,7 @@ export default function SwimMap({
             longitude: event.latlng.lng,
           });
         });
-        if (value) {
+        if (value && isFiniteLatLng(value.latitude, value.longitude)) {
           const marker = L.marker([value.latitude, value.longitude], {
             draggable: true,
             icon: icon(true),
@@ -299,7 +308,7 @@ export default function SwimMap({
         return;
       }
 
-      points.forEach((point) => {
+      finitePoints(points).forEach((point) => {
         const title = point.title?.trim() || "";
         const name = title || "Catch photograph";
         const marker = L.marker([point.latitude, point.longitude], {
@@ -321,11 +330,12 @@ export default function SwimMap({
         markersByIdRef.current.set(point.id, marker);
       });
 
-      const frameKey = pointFrameKey(points);
-      if (points.length > 0 && framedKeyRef.current !== frameKey) {
+      const mapped = finitePoints(points);
+      const frameKey = pointFrameKey(mapped);
+      if (mapped.length > 0 && framedKeyRef.current !== frameKey) {
         const apply = () => {
           if (cancelled || mapRef.current !== map || framedKeyRef.current === frameKey) return;
-          if (!frameLogPins(map, L, points)) return;
+          if (!frameLogPins(map, L, mapped)) return;
           framedKeyRef.current = frameKey;
           seenSelectionRef.current = selectedIdRef.current;
         };
@@ -357,7 +367,7 @@ export default function SwimMap({
       // Selecting a photograph from the grid closes a label for a different pin.
       if (openId && openId !== selectedId) map.closePopup();
 
-      const currentPoints = pointsRef.current;
+      const currentPoints = finitePoints(pointsRef.current);
       const frameKey = pointFrameKey(currentPoints);
       const selected = currentPoints.find((point) => point.id === selectedId);
       const labelIsOpen = openId === selectedId && openId != null;
