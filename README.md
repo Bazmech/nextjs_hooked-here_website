@@ -6,7 +6,7 @@ Public logs are listed on `/catchlog`. Private logs stay off that page. Every lo
 
 ## Storage
 
-Neon holds the logs. Uploaded photographs go to the private Vercel Blob store `hooked-here` and are served through `/media` after a permission check.
+Neon holds the logs and the fishing-spot catalogue. Countries and their spots are stored once for every environment, not per branch key. The spots pages read that catalogue when they are built and keep it until the `fishing-spots` cache tag is cleared. Country pages, pin types, and map copy live in the database. The fishing spots page keeps the United Kingdom and France cards, then a globe of every country that has approved places. Signed-in anglers can submit a place and choose any country from the list. Those submissions are stored with the submitting user and stay pending until they are reviewed. Pending rows stay off the maps, and they stay in the catalogue when the seed lists are refreshed. Uploaded photographs go to the private Vercel Blob store `hooked-here` and are served through `/media` after a permission check.
 
 Production data uses the branch key `production`. Preview deployments and local development use `preview/<git-branch>` or `development/<git-branch>`, on both the database rows and the blob folder. They can share one database and one blob store without mixing. `DATA_BRANCH_KEY` can rename a non-production partition, and it cannot point at production.
 

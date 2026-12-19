@@ -13,6 +13,16 @@ export type CatchView = {
   createdAt: string;
 };
 
+export type SpotListItem = {
+  id: string;
+  name: string;
+  latitude: number;
+  longitude: number;
+  kind: string;
+  note: string | null;
+  websiteUrl: string | null;
+};
+
 export type LogCard = {
   id: string;
   name: string;

@@ -37,6 +37,7 @@ import {
   isOnsleekCspViolation,
 } from "../lib/csp-report.ts";
 import {
+  applyReadableDarkStyle,
   mapAttribution,
   rasterTileUrl,
   vectorStyleUrl,
@@ -502,8 +503,53 @@ for (const spot of fishingSpotsFr) {
 }
 assert.equal(franceSpotKindLabel("private"), "Private");
 
+const { honeypotFilled, readSpotSubmission, spotSlug } = await import(
+  "../lib/fishing-spot-submit.ts"
+);
+const { worldCountry, worldCountries } = await import("../lib/world-countries.ts");
+assert.equal(worldCountry("ie")?.name, "Ireland");
+assert.equal(worldCountry("UK")?.iso3, "GBR");
+assert.ok(worldCountries.length > 150);
+assert.equal(worldCountry("ZZ"), null);
+assert.equal(spotSlug("Lac d'Annecy"), "lac-d-annecy");
+assert.equal(spotSlug("  "), "place");
+
+const ukForm = new FormData();
+ukForm.set("name", "Willow Pool");
+ukForm.set("kind", "fishery");
+ukForm.set("latitude", "53.1");
+ukForm.set("longitude", "-1.2");
+ukForm.set("note", "DE1 1AA");
+ukForm.set("websiteUrl", "willow.example");
+const ukSpot = readSpotSubmission("UK", ukForm);
+assert.equal("error" in ukSpot, false);
+if (!("error" in ukSpot)) {
+  assert.equal(ukSpot.kind, "fishery");
+  assert.equal(ukSpot.websiteUrl, "https://willow.example");
+}
+
+const farUk = new FormData();
+farUk.set("name", "Too far");
+farUk.set("kind", "fishery");
+farUk.set("latitude", "45.8");
+farUk.set("longitude", "6.1");
+assert.equal("error" in readSpotSubmission("UK", farUk), true);
+
+const badKind = new FormData();
+badKind.set("name", "Night lake");
+badKind.set("kind", "night");
+badKind.set("latitude", "53.1");
+badKind.set("longitude", "-1.2");
+assert.equal("error" in readSpotSubmission("UK", badKind), true);
+
+const trap = new FormData();
+trap.set("company", "Acme");
+assert.equal(honeypotFilled(trap), true);
+assert.equal(honeypotFilled(new FormData()), false);
+
 assert.equal(vectorStyleUrl("light"), "https://tiles.openfreemap.org/styles/liberty");
 assert.equal(vectorStyleUrl("dark"), "https://tiles.openfreemap.org/styles/dark");
+assert.equal(typeof applyReadableDarkStyle, "function");
 assert.ok(rasterTileUrl("light").includes("tile.openstreetmap.org"));
 assert.ok(mapAttribution("vector").includes("OpenFreeMap"));
 assert.ok(mapAttribution("raster").includes("openstreetmap.org/copyright"));

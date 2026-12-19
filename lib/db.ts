@@ -4,6 +4,7 @@ import { neon } from "@neondatabase/serverless";
 import { drizzle, type NeonHttpDatabase } from "drizzle-orm/neon-http";
 import { statements } from "@/db/statements";
 import * as schema from "@/db/schema";
+import { seedFishingSpots } from "@/lib/seed-fishing-spots";
 
 export function databaseUrl() {
   return process.env.DATABASE_URL || process.env.POSTGRES_URL || "";
@@ -51,10 +52,12 @@ async function applySchema() {
 
 export function ensureSchema() {
   if (!schemaReady) {
-    schemaReady = applySchema().catch((error) => {
-      schemaReady = null;
-      throw error;
-    });
+    schemaReady = applySchema()
+      .then(() => seedFishingSpots())
+      .catch((error) => {
+        schemaReady = null;
+        throw error;
+      });
   }
   return schemaReady;
 }

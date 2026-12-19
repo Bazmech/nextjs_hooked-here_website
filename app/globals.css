@@ -724,6 +724,9 @@ a { color: inherit; }
 }
 .map-canvas { height: 100%; min-height: 280px; width: 100%; background: var(--reed-2); }
 .leaflet-container { font-family: inherit; z-index: 0; height: 100%; width: 100%; background: var(--reed-2); }
+[data-theme="dark"] .leaflet-container.is-raster-base .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(1.08);
+}
 .swim-pin-wrap { background: transparent; border: 0; cursor: pointer; }
 .swim-pin {
   display: block;
@@ -904,6 +907,35 @@ a { color: inherit; }
   min-height: 0;
 }
 .spots-empty { margin: 0.4rem 0.9rem 0.9rem; color: var(--muted); }
+.spots-globe-block { margin-top: 2.2rem; }
+.spots-globe { display: grid; gap: 0.8rem; }
+.spots-globe-canvas {
+  height: min(72vh, 38rem);
+  min-height: 22rem;
+  overflow: hidden;
+  border-radius: 28px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--water) 28%, var(--paper-2));
+  box-shadow: var(--shadow);
+}
+.spots-globe-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.spot-submit { margin-top: 1.5rem; max-width: 36rem; }
+.spot-submit .form-grid { margin-top: 1rem; }
+.hp-field {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.spot-submit form { position: relative; }
 .spot-row {
   display: flex;
   width: 100%;

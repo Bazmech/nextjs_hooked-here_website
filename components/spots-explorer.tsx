@@ -3,16 +3,9 @@
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import { safeWebsiteUrl, websiteHost } from "@/lib/format";
+import type { SpotListItem } from "@/lib/types";
 
-export type SpotListItem = {
-  id: string;
-  name: string;
-  latitude: number;
-  longitude: number;
-  kind: string;
-  note: string | null;
-  websiteUrl: string | null;
-};
+export type { SpotListItem };
 
 const SpotsMap = dynamic(() => import("@/components/spots-map"), {
   ssr: false,
@@ -21,13 +14,18 @@ const SpotsMap = dynamic(() => import("@/components/spots-map"), {
 
 function defaultKindLabel(kind: string) {
   if (kind === "reservoir") return "Reservoir";
-  if (kind === "fishery") return null;
+  if (kind === "fishery") return "Fishery";
   if (kind === "public") return "Public";
   if (kind === "private") return "Private";
   if (kind === "federal") return "Federal";
   if (kind === "trout-park") return "Trout park";
   if (kind === "night") return "Night";
   return kind;
+}
+
+function badgeLabel(kind: string, label: string | null) {
+  if (kind === "fishery") return null;
+  return label;
 }
 
 export function SpotsExplorer({
@@ -117,8 +115,10 @@ export function SpotsExplorer({
         {selected ? (
           <div className="spots-detail">
             <h2>{selected.name}</h2>
-            {labelFor(selected.kind) ? (
-              <span className={`badge badge-${selected.kind}`}>{labelFor(selected.kind)}</span>
+            {badgeLabel(selected.kind, labelFor(selected.kind)) ? (
+              <span className={`badge badge-${selected.kind}`}>
+                {badgeLabel(selected.kind, labelFor(selected.kind))}
+              </span>
             ) : null}
             {selected.note ? <p>{selected.note}</p> : null}
             {website && host ? (
@@ -149,7 +149,7 @@ export function SpotsExplorer({
           <ul className="spots-scroll">
             {visible.map((spot) => {
               const isSelected = spot.id === selected?.id;
-              const label = labelFor(spot.kind);
+              const label = badgeLabel(spot.kind, labelFor(spot.kind));
               return (
                 <li key={spot.id} id={`spot-${spot.id}`}>
                   <button

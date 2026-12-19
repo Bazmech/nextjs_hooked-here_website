@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Layer, Map as LeafletMap, Marker } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import "maplibre-gl/dist/maplibre-gl.css";
-import type { SpotListItem } from "@/components/spots-explorer";
+import type { SpotListItem } from "@/lib/types";
 import {
   addMapBaseLayer,
   mapAttribution,

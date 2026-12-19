@@ -77,6 +77,13 @@ export default function TermsPage() {
           You need an account to open a log and add photographs. Keep the sign-in to yourself. You
           are responsible for what is added from your account.
         </p>
+        <p>
+          Signed-in anglers can submit a fishing place and choose its country from the list.
+          Submissions are stored with the account that sent them and are reviewed before they
+          appear. The place name, pin type, location, note, and website are shown on the country
+          map once a submission is accepted. Submit only places you know, and do not submit
+          abusive or misleading details.
+        </p>
 
         <h2>Other people’s logs</h2>
         <p>

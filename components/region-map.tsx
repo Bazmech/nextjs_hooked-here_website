@@ -1,4 +1,4 @@
-import type { FishingRegion } from "@/lib/fishing-regions";
+type RegionMapCode = string;
 
 /** Real fishery coordinates projected into this SVG's UK frame. */
 const ukPins = [
@@ -212,8 +212,39 @@ function FrRegionMap() {
   );
 }
 
-export function RegionMap({ code }: { code: FishingRegion["code"] }) {
+function GenericRegionMap() {
+  return (
+    <div className="region-map" aria-hidden="true">
+      <svg
+        className="region-map-canvas"
+        viewBox="0 0 220 280"
+        preserveAspectRatio="xMidYMid slice"
+      >
+        <defs>
+          <linearGradient id="generic-region-sea" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#8fc4ce" />
+            <stop offset="45%" stopColor="#5a9ba8" />
+            <stop offset="100%" stopColor="#1e4d56" />
+          </linearGradient>
+          <linearGradient id="generic-region-land" x1="20%" y1="5%" x2="80%" y2="95%">
+            <stop offset="0%" stopColor="#dce8d0" />
+            <stop offset="52%" stopColor="#b7c9a6" />
+            <stop offset="100%" stopColor="#8fa87c" />
+          </linearGradient>
+        </defs>
+        <rect width="220" height="280" fill="url(#generic-region-sea)" />
+        <ellipse cx="110" cy="148" rx="78" ry="92" fill="url(#generic-region-land)" />
+        <ellipse cx="78" cy="118" rx="28" ry="22" fill="#a7bf96" opacity="0.55" />
+        <circle cx="96" cy="132" r="5.3" fill="#2f5d3a" stroke="#fffaf1" strokeWidth="2.2" />
+        <circle cx="128" cy="156" r="6.4" fill="#a9782f" stroke="#fffaf1" strokeWidth="2.2" />
+        <circle cx="104" cy="178" r="5.3" fill="#2f5d3a" stroke="#fffaf1" strokeWidth="2.2" />
+      </svg>
+    </div>
+  );
+}
+
+export function RegionMap({ code }: { code: RegionMapCode }) {
   if (code === "UK") return <UkRegionMap />;
   if (code === "FR") return <FrRegionMap />;
-  return null;
+  return <GenericRegionMap />;
 }
