@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { cacheLife, cacheTag } from "next/cache";
 import { Suspense } from "react";
-import { RegionMap } from "@/components/region-map";
-import { SpotsGlobePanel } from "@/components/spots-globe-panel";
+import { SpotsCountrySwitch } from "@/components/spots-country-switch";
 import { SpotSubmitPanel } from "@/components/spot-submit-panel";
 import { countLabel } from "@/lib/format";
 import { listFishingCountries } from "@/lib/fishing-country-queries";
@@ -50,11 +48,13 @@ async function CachedRegions() {
   }
 
   const countries = await listFishingCountries();
-  const featured = countries.filter((country) => country.code === "UK" || country.code === "FR");
-  const spotsByCountry = await Promise.all(
-    featured.map(async (country) => ({
-      country,
-      spots: await listFishingSpots(country.code),
+  const cards = await Promise.all(
+    countries.map(async (country) => ({
+      code: country.code,
+      iso3: country.iso3,
+      name: country.name,
+      href: country.href,
+      summary: regionSummary(country.code, await listFishingSpots(country.code)),
     })),
   );
 
@@ -67,20 +67,6 @@ async function CachedRegions() {
         </div>
         <p className="lede">Choose a region to open its map.</p>
       </div>
-      <ul className="region-grid">
-        {spotsByCountry.map(({ country, spots }) => (
-          <li key={country.code}>
-            <Link className="region-card" href={country.href}>
-              <RegionMap code={country.code} />
-              <span className="region-card-copy">
-                <span className="kicker">{country.code}</span>
-                <strong>{country.name}</strong>
-                <span>{regionSummary(country.code, spots)}</span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
       <section className="spots-globe-block">
         <div className="section-head">
           <div>
@@ -88,13 +74,7 @@ async function CachedRegions() {
             <h2>Countries with fishing spots</h2>
           </div>
         </div>
-        <SpotsGlobePanel
-          countries={countries.map((country) => ({
-            iso3: country.iso3,
-            name: country.name,
-            href: country.href,
-          }))}
-        />
+        <SpotsCountrySwitch countries={cards} />
       </section>
     </>
   );

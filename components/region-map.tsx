@@ -1,3 +1,7 @@
+"use client";
+
+import { useState } from "react";
+
 type RegionMapCode = string;
 
 /** Real fishery coordinates projected into this SVG's UK frame. */
@@ -212,7 +216,29 @@ function FrRegionMap() {
   );
 }
 
-function GenericRegionMap() {
+function GeneratedRegionMap({ code }: { code: string }) {
+  const [failed, setFailed] = useState(false);
+  const slug = code.toLowerCase();
+
+  if (failed || !/^[a-z]{2,3}$/.test(slug)) {
+    return <GenericRegionMap code={code} />;
+  }
+
+  return (
+    <div className="region-map" aria-hidden="true">
+      <img
+        className="region-map-canvas"
+        src={`/region-maps/${slug}.svg`}
+        alt=""
+        onError={() => setFailed(true)}
+      />
+    </div>
+  );
+}
+
+function GenericRegionMap({ code }: { code: string }) {
+  const seaId = `generic-region-sea-${code}`;
+  const landId = `generic-region-land-${code}`;
   return (
     <div className="region-map" aria-hidden="true">
       <svg
@@ -221,19 +247,19 @@ function GenericRegionMap() {
         preserveAspectRatio="xMidYMid slice"
       >
         <defs>
-          <linearGradient id="generic-region-sea" x1="0%" y1="0%" x2="100%" y2="100%">
+          <linearGradient id={seaId} x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#8fc4ce" />
             <stop offset="45%" stopColor="#5a9ba8" />
             <stop offset="100%" stopColor="#1e4d56" />
           </linearGradient>
-          <linearGradient id="generic-region-land" x1="20%" y1="5%" x2="80%" y2="95%">
+          <linearGradient id={landId} x1="20%" y1="5%" x2="80%" y2="95%">
             <stop offset="0%" stopColor="#dce8d0" />
             <stop offset="52%" stopColor="#b7c9a6" />
             <stop offset="100%" stopColor="#8fa87c" />
           </linearGradient>
         </defs>
-        <rect width="220" height="280" fill="url(#generic-region-sea)" />
-        <ellipse cx="110" cy="148" rx="78" ry="92" fill="url(#generic-region-land)" />
+        <rect width="220" height="280" fill={`url(#${seaId})`} />
+        <ellipse cx="110" cy="148" rx="78" ry="92" fill={`url(#${landId})`} />
         <ellipse cx="78" cy="118" rx="28" ry="22" fill="#a7bf96" opacity="0.55" />
         <circle cx="96" cy="132" r="5.3" fill="#2f5d3a" stroke="#fffaf1" strokeWidth="2.2" />
         <circle cx="128" cy="156" r="6.4" fill="#a9782f" stroke="#fffaf1" strokeWidth="2.2" />
@@ -246,5 +272,5 @@ function GenericRegionMap() {
 export function RegionMap({ code }: { code: RegionMapCode }) {
   if (code === "UK") return <UkRegionMap />;
   if (code === "FR") return <FrRegionMap />;
-  return <GenericRegionMap />;
+  return <GeneratedRegionMap key={code} code={code} />;
 }

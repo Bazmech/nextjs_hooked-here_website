@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 280" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="gf-sea" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8fc4ce" />
+      <stop offset="45%" stop-color="#5a9ba8" />
+      <stop offset="100%" stop-color="#1e4d56" />
+    </linearGradient>
+    <linearGradient id="gf-land" x1="20%" y1="5%" x2="80%" y2="95%">
+      <stop offset="0%" stop-color="#dce8d0" />
+      <stop offset="52%" stop-color="#b7c9a6" />
+      <stop offset="100%" stop-color="#8fa87c" />
+    </linearGradient>
+    <pattern id="gf-grain" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.28" fill="#1c2418" opacity="0.055" />
+      <circle cx="3" cy="2.5" r="0.2" fill="#1e4d56" opacity="0.045" />
+    </pattern>
+    <style>
+      .land { animation: breathe 6s ease-in-out infinite; }
+      .pin { transform-box: fill-box; transform-origin: center; animation: drop 650ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+      @keyframes drop { from { opacity: 0; transform: translateY(-8px) scale(0.85); } to { opacity: 1; transform: translateY(0) scale(1); } }
+      @keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.92; } }
+      @media (prefers-reduced-motion: reduce) { .land, .pin { animation: none; } }
+    </style>
+  </defs>
+  <rect width="220" height="280" fill="url(#gf-sea)" />
+  <ellipse cx="30" cy="42" rx="42" ry="28" fill="#6aa7b4" opacity="0.26" />
+  <ellipse cx="198" cy="240" rx="46" ry="32" fill="#2f6670" opacity="0.2" />
+  <path fill="#a7bf96" opacity="0.46" d="M 73.5 89.6 L 62.9 102.0 L 62.0 108.3 L 63.9 117.4 L 63.0 120.9 L 64.9 131.0 L 66.9 133.3 L 66.6 136.3 L 79.4 153.0 L 78.7 158.0 L 71.8 169.1 L 73.0 174.3 L 72.1 180.6 L 64.7 193.3 L 59.9 197.6 L 55.4 198.1 L 53.3 194.1 L 47.8 193.7 L 44.1 188.5 L 31.1 192.4 L 29.6 194.1 L 17.3 195.3 L 9.2 191.2 L 2.7 200.6 L 5.0 201.4 L 10.7 208.5 L 9.0 215.0 L -8.5 212.3 L -12.4 209.7 L -17.5 208.6 L -25.6 195.7 L -31.8 182.4 L -35.1 179.3 L -38.9 160.6 L -47.7 161.4 L -51.2 159.9 L -51.3 155.5 L -57.8 149.9 L -60.5 143.4 L -64.9 138.2 L -65.7 132.1 L -62.0 125.7 L -58.3 114.3 L -60.8 108.9 L -59.5 106.7 L -53.5 102.8 L -42.8 102.3 L -39.0 100.7 L -39.1 98.7 L -35.5 94.8 L -38.1 93.6 L -39.4 90.5 L -36.9 85.1 L -34.6 83.5 L -30.1 68.9 L -27.0 66.9 L -0.8 70.8 L 9.8 74.0 L 11.3 77.4 L 10.9 70.5 L 13.8 68.0 L 49.3 67.1 L 66.4 69.9 L 77.1 73.5 L 77.4 80.7 L 73.5 89.6 Z" />
+  <path class="land" fill="url(#gf-land)" d="M 57.1 198.2 L 59.9 197.6 L 61.7 195.0 L 64.7 193.3 L 72.1 180.6 L 73.0 174.3 L 71.8 169.1 L 78.7 158.0 L 79.4 153.0 L 77.9 151.5 L 75.1 146.5 L 70.0 141.8 L 66.6 136.3 L 66.9 133.3 L 64.9 131.0 L 63.0 120.9 L 63.9 117.4 L 63.4 113.5 L 62.3 111.4 L 62.2 105.5 L 63.1 103.9 L 62.9 102.0 L 67.2 95.8 L 70.5 92.1 L 76.0 87.7 L 79.5 78.3 L 81.9 74.9 L 84.5 74.5 L 98.6 82.3 L 105.1 83.0 L 118.4 87.2 L 123.2 92.7 L 134.3 101.7 L 140.1 104.5 L 140.2 106.9 L 138.9 110.7 L 142.7 107.4 L 148.4 112.6 L 151.9 119.9 L 150.4 125.7 L 153.1 122.7 L 153.4 119.5 L 154.8 115.6 L 156.7 115.5 L 158.2 117.8 L 162.5 130.1 L 162.9 136.1 L 158.8 138.5 L 156.7 142.9 L 150.9 148.9 L 150.5 150.9 L 144.7 161.0 L 142.3 164.3 L 138.8 167.6 L 137.8 169.9 L 137.8 172.2 L 135.6 177.5 L 134.2 178.9 L 130.7 186.7 L 130.5 189.4 L 125.5 196.9 L 119.4 200.3 L 118.2 202.3 L 114.5 203.4 L 106.6 202.5 L 102.9 197.7 L 96.6 200.8 L 88.6 198.8 L 87.4 197.2 L 74.4 205.5 L 68.6 204.3 L 63.6 202.4 L 60.7 201.1 L 59.4 199.4 L 57.1 198.2 Z" />
+  <path fill="none" stroke="#fffaf1" stroke-width="1.6" opacity="0.4" d="M 57.1 198.2 L 59.9 197.6 L 61.7 195.0 L 64.7 193.3 L 72.1 180.6 L 73.0 174.3 L 71.8 169.1 L 78.7 158.0 L 79.4 153.0 L 77.9 151.5 L 75.1 146.5 L 70.0 141.8 L 66.6 136.3 L 66.9 133.3 L 64.9 131.0 L 63.0 120.9 L 63.9 117.4 L 63.4 113.5 L 62.3 111.4 L 62.2 105.5 L 63.1 103.9 L 62.9 102.0 L 67.2 95.8 L 70.5 92.1 L 76.0 87.7 L 79.5 78.3 L 81.9 74.9 L 84.5 74.5 L 98.6 82.3 L 105.1 83.0 L 118.4 87.2 L 123.2 92.7 L 134.3 101.7 L 140.1 104.5 L 140.2 106.9 L 138.9 110.7 L 142.7 107.4 L 148.4 112.6 L 151.9 119.9 L 150.4 125.7 L 153.1 122.7 L 153.4 119.5 L 154.8 115.6 L 156.7 115.5 L 158.2 117.8 L 162.5 130.1 L 162.9 136.1 L 158.8 138.5 L 156.7 142.9 L 150.9 148.9 L 150.5 150.9 L 144.7 161.0 L 142.3 164.3 L 138.8 167.6 L 137.8 169.9 L 137.8 172.2 L 135.6 177.5 L 134.2 178.9 L 130.7 186.7 L 130.5 189.4 L 125.5 196.9 L 119.4 200.3 L 118.2 202.3 L 114.5 203.4 L 106.6 202.5 L 102.9 197.7 L 96.6 200.8 L 88.6 198.8 L 87.4 197.2 L 74.4 205.5 L 68.6 204.3 L 63.6 202.4 L 60.7 201.1 L 59.4 199.4 L 57.1 198.2 Z" />
+  <rect width="220" height="280" fill="url(#gf-grain)" />
+  <g class="pin" style="animation-delay:140ms"><circle cx="83.5" cy="89.0" r="4.2" fill="#2f5d3a" stroke="#fffaf1" stroke-width="1.8" /></g><g class="pin" style="animation-delay:210ms"><circle cx="123.2" cy="191.0" r="4.2" fill="#2f5d3a" stroke="#fffaf1" stroke-width="1.8" /></g><g class="pin" style="animation-delay:280ms"><circle cx="149.7" cy="132.7" r="9" fill="#a9782f" opacity="0.28" /><circle cx="149.7" cy="132.7" r="5" fill="#a9782f" stroke="#fffaf1" stroke-width="1.8" /></g><g class="pin" style="animation-delay:350ms"><circle cx="83.5" cy="147.3" r="4.2" fill="#2f5d3a" stroke="#fffaf1" stroke-width="1.8" /></g><g class="pin" style="animation-delay:420ms"><circle cx="70.3" cy="191.0" r="4.2" fill="#2f5d3a" stroke="#fffaf1" stroke-width="1.8" /></g>
+</svg>

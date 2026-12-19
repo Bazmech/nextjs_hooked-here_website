@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 280" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="rw-sea" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8fc4ce" />
+      <stop offset="45%" stop-color="#5a9ba8" />
+      <stop offset="100%" stop-color="#1e4d56" />
+    </linearGradient>
+    <linearGradient id="rw-land" x1="20%" y1="5%" x2="80%" y2="95%">
+      <stop offset="0%" stop-color="#dce8d0" />
+      <stop offset="52%" stop-color="#b7c9a6" />
+      <stop offset="100%" stop-color="#8fa87c" />
+    </linearGradient>
+    <pattern id="rw-grain" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.28" fill="#1c2418" opacity="0.055" />
+      <circle cx="3" cy="2.5" r="0.2" fill="#1e4d56" opacity="0.045" />
+    </pattern>
+    <style>
+      .land { animation: breathe 6s ease-in-out infinite; }
+      .pin { transform-box: fill-box; transform-origin: center; animation: drop 650ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+      @keyframes drop { from { opacity: 0; transform: translateY(-8px) scale(0.85); } to { opacity: 1; transform: translateY(0) scale(1); } }
+      @keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.92; } }
+      @media (prefers-reduced-motion: reduce) { .land, .pin { animation: none; } }
+    </style>
+  </defs>
+  <rect width="220" height="280" fill="url(#rw-sea)" />
+  <ellipse cx="30" cy="42" rx="42" ry="28" fill="#6aa7b4" opacity="0.26" />
+  <ellipse cx="198" cy="240" rx="46" ry="32" fill="#2f6670" opacity="0.2" />
+  <path fill="#a7bf96" opacity="0.46" d="M 139.9 160.2 L 134.3 170.7 L 136.4 173.0 L 134.7 180.9 L 149.8 185.7 L 151.1 191.4 L 150.2 198.3 L 143.0 201.5 L 143.3 204.6 L 134.3 212.0 L 132.3 218.2 L 127.5 223.4 L 122.2 233.6 L 113.5 243.3 L 103.5 249.8 L 89.8 249.5 L 86.7 234.1 L 82.0 226.0 L 81.5 222.7 L 82.0 188.7 L 73.0 177.6 L 75.0 169.0 L 80.9 169.8 L 85.2 172.1 L 87.5 177.3 L 89.2 178.0 L 102.6 177.4 L 110.0 174.0 L 112.7 157.6 L 120.9 160.9 L 126.0 157.9 L 133.6 156.4 L 139.9 160.2 Z" />
+  <path class="land" fill="url(#rw-land)" d="M 97.4 116.1 L 108.2 113.9 L 109.1 114.6 L 110.6 118.9 L 112.7 119.7 L 115.4 118.7 L 120.2 115.3 L 131.5 102.5 L 138.0 102.2 L 136.6 102.9 L 136.3 105.0 L 137.9 108.3 L 143.3 115.2 L 146.7 116.5 L 149.0 119.2 L 151.2 123.8 L 151.8 129.5 L 150.9 136.3 L 151.4 141.4 L 153.4 144.7 L 153.9 149.0 L 151.9 157.5 L 149.0 159.0 L 146.9 158.6 L 139.9 160.2 L 136.8 159.2 L 133.6 156.4 L 126.0 157.9 L 122.0 160.8 L 120.9 160.9 L 114.6 157.5 L 112.7 157.6 L 112.0 166.7 L 111.1 171.7 L 110.0 174.0 L 102.6 177.4 L 89.2 178.0 L 87.5 177.3 L 85.2 172.1 L 80.9 169.8 L 76.7 168.7 L 75.0 169.0 L 72.9 174.2 L 68.9 172.5 L 67.6 170.5 L 67.5 167.0 L 66.1 162.2 L 66.9 160.2 L 76.9 153.0 L 78.0 151.3 L 78.7 148.5 L 77.9 136.7 L 78.5 134.8 L 80.8 130.6 L 87.6 121.8 L 89.8 121.3 L 97.4 116.1 Z" />
+  <path fill="none" stroke="#fffaf1" stroke-width="1.6" opacity="0.4" d="M 97.4 116.1 L 108.2 113.9 L 109.1 114.6 L 110.6 118.9 L 112.7 119.7 L 115.4 118.7 L 120.2 115.3 L 131.5 102.5 L 138.0 102.2 L 136.6 102.9 L 136.3 105.0 L 137.9 108.3 L 143.3 115.2 L 146.7 116.5 L 149.0 119.2 L 151.2 123.8 L 151.8 129.5 L 150.9 136.3 L 151.4 141.4 L 153.4 144.7 L 153.9 149.0 L 151.9 157.5 L 149.0 159.0 L 146.9 158.6 L 139.9 160.2 L 136.8 159.2 L 133.6 156.4 L 126.0 157.9 L 122.0 160.8 L 120.9 160.9 L 114.6 157.5 L 112.7 157.6 L 112.0 166.7 L 111.1 171.7 L 110.0 174.0 L 102.6 177.4 L 89.2 178.0 L 87.5 177.3 L 85.2 172.1 L 80.9 169.8 L 76.7 168.7 L 75.0 169.0 L 72.9 174.2 L 68.9 172.5 L 67.6 170.5 L 67.5 167.0 L 66.1 162.2 L 66.9 160.2 L 76.9 153.0 L 78.0 151.3 L 78.7 148.5 L 77.9 136.7 L 78.5 134.8 L 80.8 130.6 L 87.6 121.8 L 89.8 121.3 L 97.4 116.1 Z" />
+  <rect width="220" height="280" fill="url(#rw-grain)" />
+  <g class="pin" style="animation-delay:140ms"><circle cx="132.0" cy="110.6" r="4.2" fill="#2f5d3a" stroke="#fffaf1" stroke-width="1.8" /></g><g class="pin" style="animation-delay:210ms"><circle cx="77.0" cy="161.2" r="4.2" fill="#2f5d3a" stroke="#fffaf1" stroke-width="1.8" /></g><g class="pin" style="animation-delay:280ms"><circle cx="121.0" cy="152.7" r="9" fill="#a9782f" opacity="0.28" /><circle cx="121.0" cy="152.7" r="5" fill="#a9782f" stroke="#fffaf1" stroke-width="1.8" /></g><g class="pin" style="animation-delay:350ms"><circle cx="88.0" cy="127.5" r="4.2" fill="#2f5d3a" stroke="#fffaf1" stroke-width="1.8" /></g><g class="pin" style="animation-delay:420ms"><circle cx="143.0" cy="135.9" r="4.2" fill="#2f5d3a" stroke="#fffaf1" stroke-width="1.8" /></g>
+</svg>

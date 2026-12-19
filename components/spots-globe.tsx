@@ -74,6 +74,8 @@ export default function SpotsGlobe({ countries }: { countries: readonly GlobeCou
         },
         center: [8, 28],
         zoom: 1.35,
+        minZoom: 1.3,
+        maxZoom: 3.1,
         attributionControl: false,
         dragRotate: true,
       });

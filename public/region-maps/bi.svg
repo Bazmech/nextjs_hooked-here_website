@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 280" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bi-sea" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8fc4ce" />
+      <stop offset="45%" stop-color="#5a9ba8" />
+      <stop offset="100%" stop-color="#1e4d56" />
+    </linearGradient>
+    <linearGradient id="bi-land" x1="20%" y1="5%" x2="80%" y2="95%">
+      <stop offset="0%" stop-color="#dce8d0" />
+      <stop offset="52%" stop-color="#b7c9a6" />
+      <stop offset="100%" stop-color="#8fa87c" />
+    </linearGradient>
+    <pattern id="bi-grain" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.28" fill="#1c2418" opacity="0.055" />
+      <circle cx="3" cy="2.5" r="0.2" fill="#1e4d56" opacity="0.045" />
+    </pattern>
+    <style>
+      .land { animation: breathe 6s ease-in-out infinite; }
+      .pin { transform-box: fill-box; transform-origin: center; animation: drop 650ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+      @keyframes drop { from { opacity: 0; transform: translateY(-8px) scale(0.85); } to { opacity: 1; transform: translateY(0) scale(1); } }
+      @keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.92; } }
+      @media (prefers-reduced-motion: reduce) { .land, .pin { animation: none; } }
+    </style>
+  </defs>
+  <rect width="220" height="280" fill="url(#bi-sea)" />
+  <ellipse cx="30" cy="42" rx="42" ry="28" fill="#6aa7b4" opacity="0.26" />
+  <ellipse cx="198" cy="240" rx="46" ry="32" fill="#2f6670" opacity="0.2" />
+  <path fill="#a7bf96" opacity="0.46" d="M 94.6 48.2 L 106.0 45.8 L 108.6 51.2 L 110.8 52.0 L 118.7 47.3 L 130.5 33.8 L 137.4 33.5 L 135.9 34.2 L 135.6 36.4 L 137.3 40.0 L 143.0 47.3 L 146.6 48.6 L 151.3 56.3 L 151.6 74.9 L 154.2 83.0 L 152.0 91.9 L 139.4 94.8 L 132.7 90.8 L 124.7 92.3 L 119.4 95.5 L 110.8 92.0 L 108.0 109.3 L 100.1 112.9 L 86.0 113.5 L 84.2 112.7 L 81.7 107.3 L 72.8 103.7 L 71.0 104.1 L 68.8 109.5 L 64.5 107.7 L 61.6 96.9 L 62.4 94.8 L 74.2 85.3 L 74.7 67.9 L 84.3 54.2 L 94.6 48.2 Z" />
+  <path class="land" fill="url(#bi-land)" d="M 139.4 94.8 L 133.5 105.9 L 135.7 108.3 L 133.5 114.2 L 133.9 116.6 L 137.6 118.5 L 146.6 121.3 L 149.8 121.6 L 151.2 127.7 L 151.2 131.6 L 150.3 135.0 L 145.3 136.6 L 142.7 138.3 L 142.0 139.2 L 143.0 141.6 L 133.5 149.4 L 131.4 155.9 L 130.0 158.2 L 126.3 161.4 L 120.8 172.2 L 111.6 182.4 L 101.1 189.2 L 86.6 188.9 L 83.3 172.7 L 78.4 164.2 L 77.8 160.7 L 78.4 124.8 L 68.9 113.1 L 68.8 109.5 L 71.0 104.1 L 72.8 103.7 L 77.2 104.9 L 81.7 107.3 L 84.2 112.7 L 86.0 113.5 L 100.1 112.9 L 104.1 111.6 L 108.0 109.3 L 109.1 106.9 L 110.0 101.6 L 110.8 92.0 L 112.8 91.9 L 119.4 95.5 L 120.5 95.4 L 124.7 92.3 L 132.7 90.8 L 136.1 93.7 L 139.4 94.8 Z" />
+  <path fill="none" stroke="#fffaf1" stroke-width="1.6" opacity="0.4" d="M 139.4 94.8 L 133.5 105.9 L 135.7 108.3 L 133.5 114.2 L 133.9 116.6 L 137.6 118.5 L 146.6 121.3 L 149.8 121.6 L 151.2 127.7 L 151.2 131.6 L 150.3 135.0 L 145.3 136.6 L 142.7 138.3 L 142.0 139.2 L 143.0 141.6 L 133.5 149.4 L 131.4 155.9 L 130.0 158.2 L 126.3 161.4 L 120.8 172.2 L 111.6 182.4 L 101.1 189.2 L 86.6 188.9 L 83.3 172.7 L 78.4 164.2 L 77.8 160.7 L 78.4 124.8 L 68.9 113.1 L 68.8 109.5 L 71.0 104.1 L 72.8 103.7 L 77.2 104.9 L 81.7 107.3 L 84.2 112.7 L 86.0 113.5 L 100.1 112.9 L 104.1 111.6 L 108.0 109.3 L 109.1 106.9 L 110.0 101.6 L 110.8 92.0 L 112.8 91.9 L 119.4 95.5 L 120.5 95.4 L 124.7 92.3 L 132.7 90.8 L 136.1 93.7 L 139.4 94.8 Z" />
+  <rect width="220" height="280" fill="url(#bi-grain)" />
+  <g class="pin" style="animation-delay:140ms"><circle cx="120.3" cy="101.7" r="4.2" fill="#2f5d3a" stroke="#fffaf1" stroke-width="1.8" /></g><g class="pin" style="animation-delay:210ms"><circle cx="89.4" cy="178.3" r="4.2" fill="#2f5d3a" stroke="#fffaf1" stroke-width="1.8" /></g><g class="pin" style="animation-delay:280ms"><circle cx="130.6" cy="145.5" r="9" fill="#a9782f" opacity="0.28" /><circle cx="130.6" cy="145.5" r="5" fill="#a9782f" stroke="#fffaf1" stroke-width="1.8" /></g><g class="pin" style="animation-delay:350ms"><circle cx="89.4" cy="134.5" r="4.2" fill="#2f5d3a" stroke="#fffaf1" stroke-width="1.8" /></g><g class="pin" style="animation-delay:420ms"><circle cx="120.3" cy="167.4" r="4.2" fill="#2f5d3a" stroke="#fffaf1" stroke-width="1.8" /></g>
+</svg>

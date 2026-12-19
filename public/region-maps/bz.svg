@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 280" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bz-sea" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8fc4ce" />
+      <stop offset="45%" stop-color="#5a9ba8" />
+      <stop offset="100%" stop-color="#1e4d56" />
+    </linearGradient>
+    <linearGradient id="bz-land" x1="20%" y1="5%" x2="80%" y2="95%">
+      <stop offset="0%" stop-color="#dce8d0" />
+      <stop offset="52%" stop-color="#b7c9a6" />
+      <stop offset="100%" stop-color="#8fa87c" />
+    </linearGradient>
+    <pattern id="bz-grain" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.28" fill="#1c2418" opacity="0.055" />
+      <circle cx="3" cy="2.5" r="0.2" fill="#1e4d56" opacity="0.045" />
+    </pattern>
+    <style>
+      .land { animation: breathe 6s ease-in-out infinite; }
+      .pin { transform-box: fill-box; transform-origin: center; animation: drop 650ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+      @keyframes drop { from { opacity: 0; transform: translateY(-8px) scale(0.85); } to { opacity: 1; transform: translateY(0) scale(1); } }
+      @keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.92; } }
+      @media (prefers-reduced-motion: reduce) { .land, .pin { animation: none; } }
+    </style>
+  </defs>
+  <rect width="220" height="280" fill="url(#bz-sea)" />
+  <ellipse cx="30" cy="42" rx="42" ry="28" fill="#6aa7b4" opacity="0.26" />
+  <ellipse cx="198" cy="240" rx="46" ry="32" fill="#2f6670" opacity="0.2" />
+  <path fill="#a7bf96" opacity="0.46" d="M -63.0 273.8 L -59.4 266.4 L -60.7 260.0 L -59.3 252.6 L -55.3 247.0 L -61.5 238.7 L -61.5 236.8 L -38.9 196.5 L 23.5 196.4 L 22.9 191.9 L 25.0 180.3 L 14.5 174.2 L 14.5 171.4 L 10.8 164.2 L -2.1 156.1 L -18.7 139.3 L -23.1 136.4 L -2.9 136.6 L -2.7 108.0 L 85.8 108.1 L 82.1 205.4 L 98.7 205.6 L 112.8 212.0 L 116.1 207.7 L 113.3 202.6 L 131.0 213.8 L 95.5 243.0 L 85.4 248.7 L 82.8 257.5 L 85.8 267.5 L 85.3 270.7 L 79.7 274.6 L 76.1 280.4 L 73.3 279.6 L 65.8 281.7 L 67.1 289.2 L 61.1 292.2 L 57.3 297.5 L 51.4 299.1 L 42.9 306.3 L 40.1 309.8 L 40.6 314.8 L 22.0 306.5 L 15.8 305.0 L -10.3 305.2 L -21.5 301.9 L -42.9 289.9 L -63.0 273.8 Z" />
+  <path class="land" fill="url(#bz-land)" d="M 85.8 108.1 L 85.7 103.7 L 87.1 100.2 L 91.2 98.7 L 98.6 103.1 L 103.0 100.5 L 113.6 84.0 L 116.7 76.1 L 119.7 74.6 L 127.7 74.8 L 125.1 80.5 L 127.7 81.3 L 135.7 80.9 L 137.9 87.3 L 137.3 92.6 L 132.0 106.5 L 131.3 111.3 L 128.9 118.5 L 132.2 123.2 L 129.1 129.5 L 128.0 133.6 L 127.8 139.7 L 129.3 151.3 L 126.8 168.0 L 122.4 175.3 L 119.7 178.1 L 114.8 185.4 L 108.4 187.5 L 99.5 199.2 L 97.9 202.3 L 98.7 205.6 L 82.1 205.4 L 85.8 108.1 Z" />
+  <path fill="none" stroke="#fffaf1" stroke-width="1.6" opacity="0.4" d="M 85.8 108.1 L 85.7 103.7 L 87.1 100.2 L 91.2 98.7 L 98.6 103.1 L 103.0 100.5 L 113.6 84.0 L 116.7 76.1 L 119.7 74.6 L 127.7 74.8 L 125.1 80.5 L 127.7 81.3 L 135.7 80.9 L 137.9 87.3 L 137.3 92.6 L 132.0 106.5 L 131.3 111.3 L 128.9 118.5 L 132.2 123.2 L 129.1 129.5 L 128.0 133.6 L 127.8 139.7 L 129.3 151.3 L 126.8 168.0 L 122.4 175.3 L 119.7 178.1 L 114.8 185.4 L 108.4 187.5 L 99.5 199.2 L 97.9 202.3 L 98.7 205.6 L 82.1 205.4 L 85.8 108.1 Z" />
+  <rect width="220" height="280" fill="url(#bz-grain)" />
+  <g class="pin" style="animation-delay:140ms"><circle cx="117.0" cy="89.1" r="4.2" fill="#2f5d3a" stroke="#fffaf1" stroke-width="1.8" /></g><g class="pin" style="animation-delay:210ms"><circle cx="89.1" cy="191.1" r="4.2" fill="#2f5d3a" stroke="#fffaf1" stroke-width="1.8" /></g><g class="pin" style="animation-delay:280ms"><circle cx="123.9" cy="147.4" r="9" fill="#a9782f" opacity="0.28" /><circle cx="123.9" cy="147.4" r="5" fill="#a9782f" stroke="#fffaf1" stroke-width="1.8" /></g><g class="pin" style="animation-delay:350ms"><circle cx="89.1" cy="118.2" r="4.2" fill="#2f5d3a" stroke="#fffaf1" stroke-width="1.8" /></g><g class="pin" style="animation-delay:420ms"><circle cx="117.0" cy="176.5" r="4.2" fill="#2f5d3a" stroke="#fffaf1" stroke-width="1.8" /></g>
+</svg>
