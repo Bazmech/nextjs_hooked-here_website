@@ -1,25 +1,13 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { HOOK_MARK_BRASS, HOOK_MARK_TEAL, HOOK_PATH } from "@/lib/hook-mark";
 
 function Mark() {
   return (
     <>
-      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
-        <rect width="32" height="32" rx="8" fill="#1e4d56" />
-        <path
-          d="M9 8.5h9.2a5.6 5.6 0 0 1 0 11.2H13"
-          fill="none"
-          stroke="#e0b15a"
-          strokeWidth="2.3"
-          strokeLinecap="round"
-        />
-        <path
-          d="M13 19.7v2.6a2.4 2.4 0 0 0 2.4 2.4h.2"
-          fill="none"
-          stroke="#e0b15a"
-          strokeWidth="2.3"
-          strokeLinecap="round"
-        />
+      <svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true">
+        <rect width="64" height="64" rx="16" fill={HOOK_MARK_TEAL} />
+        <path fill={HOOK_MARK_BRASS} d={HOOK_PATH} />
       </svg>
       <span>
         Hooked <em>Here</em>

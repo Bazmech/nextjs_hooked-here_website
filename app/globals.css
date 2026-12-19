@@ -386,6 +386,14 @@ a { color: inherit; }
   font-size: 1.12rem;
 }
 
+.hero .lede {
+  margin: 0.85rem 0 0;
+}
+
+.hero .hero-actions {
+  margin-top: 1.5rem;
+}
+
 .hero-actions, .stat-row, .row-actions {
   display: flex;
   flex-wrap: wrap;

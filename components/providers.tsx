@@ -50,7 +50,13 @@ export function Providers({ children }: { children: ReactNode }) {
       signInFallbackRedirectUrl="/log"
       signUpFallbackRedirectUrl="/log"
       afterSignOutUrl="/"
-      appearance={{ variables: theme === "dark" ? dark : light }}
+      appearance={{
+        variables: theme === "dark" ? dark : light,
+        options: {
+          logoImageUrl: "/icon.svg",
+          logoLinkUrl: "/",
+        },
+      }}
     >
       {children}
     </ClerkProvider>
