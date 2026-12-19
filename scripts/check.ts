@@ -23,6 +23,7 @@ import {
 } from "../lib/fishing-spots-fr.ts";
 import { logDescription, safeWebsiteUrl, websiteHost } from "../lib/format.ts";
 import { cleanCaption, fillCaption } from "../lib/caption.ts";
+import { isFiniteLatLng, usableLatLng } from "../lib/coords.ts";
 import { captionPreview, prepareCatchImage } from "../lib/images.ts";
 import { MAX_EDGE } from "../lib/limits.ts";
 import {
@@ -446,6 +447,16 @@ if (mixed.action === "forward") {
 }
 assert.equal(filterCspReportPayload([{ type: "csp-violation", body: { blockedURL: "data", effectiveDirective: "font-src" } }]).action, "drop");
 assert.equal(filterCspReportPayload({ nope: true }).action, "drop");
+
+assert.equal(isFiniteLatLng(51.5, -0.12), true);
+assert.equal(isFiniteLatLng(Number.NaN, Number.NaN), false);
+assert.equal(isFiniteLatLng(Number.POSITIVE_INFINITY, 0), false);
+assert.equal(isFiniteLatLng(51.5, Number.NaN), false);
+assert.equal(usableLatLng(51.5, -0.12)?.latitude, 51.5);
+assert.equal(usableLatLng(Number.NaN, Number.NaN), null);
+assert.equal(usableLatLng(null, null), null);
+assert.equal(usableLatLng(91, 0), null);
+assert.equal(usableLatLng(0, 181), null);
 
 assert.equal(fishingRegions.find((region) => region.code === "UK")?.href, "/spots/uk");
 assert.equal(fishingRegions.find((region) => region.code === "FR")?.href, "/spots/fr");

@@ -7,6 +7,7 @@ import exifr from "exifr";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { addCatch, updateCatch } from "@/app/log/actions";
 import { fillCaption, type CaptionResult } from "@/lib/caption";
+import { usableLatLng } from "@/lib/coords";
 import { MAX_UPLOAD_BYTES } from "@/lib/limits";
 import { initialActionState, type ActionState } from "@/lib/types";
 
@@ -98,15 +99,12 @@ function CatchFields({
 }) {
   const isEdit = Boolean(catchId);
   const [preview, setPreview] = useState<string | null>(null);
-  const [coords, setCoords] = useState<Coord | null>(
-    initialLatitude != null && initialLongitude != null
-      ? { latitude: initialLatitude, longitude: initialLongitude }
-      : null,
-  );
-  const [latDraft, setLatDraft] = useState(initialLatitude?.toString() ?? "");
-  const [lngDraft, setLngDraft] = useState(initialLongitude?.toString() ?? "");
+  const initialPin = usableLatLng(initialLatitude, initialLongitude);
+  const [coords, setCoords] = useState<Coord | null>(initialPin);
+  const [latDraft, setLatDraft] = useState(initialPin ? String(initialPin.latitude) : "");
+  const [lngDraft, setLngDraft] = useState(initialPin ? String(initialPin.longitude) : "");
   const [pinMode, setPinMode] = useState<PinMode>(
-    initialLatitude != null && initialLongitude != null ? "on" : isEdit ? "off" : "auto",
+    initialPin ? "on" : isEdit ? "off" : "auto",
   );
   const [gpsNote, setGpsNote] = useState("");
   const [captionNote, setCaptionNote] = useState("");
@@ -284,8 +282,9 @@ function CatchFields({
     }
     try {
       const gps = await exifr.gps(file);
-      if (gps && typeof gps.latitude === "number" && typeof gps.longitude === "number") {
-        placePin({ latitude: gps.latitude, longitude: gps.longitude }, "on");
+      const gpsPin = usableLatLng(gps?.latitude, gps?.longitude);
+      if (gpsPin) {
+        placePin(gpsPin, "on");
         setGpsNote("Location read from the photograph. Move the pin if the swim is off.");
         return;
       }
