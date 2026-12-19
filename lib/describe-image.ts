@@ -4,7 +4,7 @@ import { generateText, Output } from "ai";
 import { z } from "zod";
 import { cleanCaption, type CaptionText } from "@/lib/caption";
 
-const DEFAULT_CAPTION_MODEL = "google/gemini-3.5-flash-lite";
+const DEFAULT_CAPTION_MODEL = "google/gemini-2.5-flash-lite";
 
 const captionSchema = z.object({
   title: z.string().describe("Short caption, or an empty string when this is not a catch."),
