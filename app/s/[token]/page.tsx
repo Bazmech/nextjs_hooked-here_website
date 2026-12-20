@@ -61,7 +61,7 @@ async function SharedLog({ params }: Params) {
 
   return (
     <>
-      <div className="section-head">
+      <div className="section-head log-head">
         <div>
           <p className="kicker">{log.visibility === "private" ? "Private link" : "Shared log"}</p>
           <h1>{log.name}</h1>

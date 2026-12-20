@@ -110,19 +110,17 @@ async function PublicLog({ params }: Params) {
   if (!log) notFound();
   return (
     <>
-      <div className="section-head">
-        <div>
-          <p className="kicker">Public catch log</p>
-          <h1>{log.name}</h1>
-          <LogPlace placeName={log.placeName} websiteUrl={log.websiteUrl} />
-          <p className="muted">
-            {log.ownerLabel ? `${log.ownerLabel} · ` : ""}
-            {countLabel(log.photos.length, "photograph")} · Updated {formatDate(log.updatedAt)}
-          </p>
-        </div>
+      <div className="section-head log-head">
+        <p className="kicker">Public catch log</p>
         <Suspense fallback={null}>
           <OwnerLink ownerId={log.ownerId} logId={log.id} />
         </Suspense>
+        <h1>{log.name}</h1>
+        <LogPlace placeName={log.placeName} websiteUrl={log.websiteUrl} />
+        <p className="muted">
+          {log.ownerLabel ? `${log.ownerLabel} · ` : ""}
+          {countLabel(log.photos.length, "photograph")} · Updated {formatDate(log.updatedAt)}
+        </p>
       </div>
       {log.photos.length === 0 ? (
         <section className="notice">

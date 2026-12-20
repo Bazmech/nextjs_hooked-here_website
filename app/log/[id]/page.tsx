@@ -50,21 +50,19 @@ export default async function ViewLogPage({ params }: Params) {
 
   return (
     <div className="page">
-      <div className="section-head">
-        <div>
-          <p className="kicker">
-            <Link href="/log">Your logs</Link>
-          </p>
-          <h1>{log.name}</h1>
-          <LogPlace placeName={log.placeName} websiteUrl={log.websiteUrl} />
-          <p className="muted">
-            {log.visibility === "public" ? "Public" : "Private"} · {countLabel(photos.length, "photograph")} ·
-            Updated {formatDate(log.updatedAt)}
-          </p>
-        </div>
+      <div className="section-head log-head">
+        <p className="kicker">
+          <Link href="/log">Your logs</Link>
+        </p>
         <Link className="btn btn-quiet btn-small" href={`/log/${log.id}/edit`}>
           Edit
         </Link>
+        <h1>{log.name}</h1>
+        <LogPlace placeName={log.placeName} websiteUrl={log.websiteUrl} />
+        <p className="muted">
+          {log.visibility === "public" ? "Public" : "Private"} · {countLabel(photos.length, "photograph")} ·
+          Updated {formatDate(log.updatedAt)}
+        </p>
       </div>
       {photos.length === 0 ? (
         <section className="notice">
