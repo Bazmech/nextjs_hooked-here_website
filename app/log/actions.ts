@@ -9,7 +9,7 @@ import { requireOwner } from "@/lib/auth";
 import { catchImagePath, removeCatchImages, storeCatchImage } from "@/lib/blob";
 import { getBranchKey } from "@/lib/branch";
 import { withDb } from "@/lib/db";
-import { prepareCatchImage, type PreparedImage } from "@/lib/images";
+import { parseCapturedAt, prepareCatchImage, type PreparedImage } from "@/lib/images";
 import { MAX_UPLOAD_BYTES } from "@/lib/limits";
 import { getCatch, getLog, listCatches } from "@/lib/queries";
 import {
@@ -296,7 +296,8 @@ export async function addCatch(
           description: description.text,
           latitude: location.latitude,
           longitude: location.longitude,
-          capturedAt: upload.prepared?.capturedAt ?? null,
+          capturedAt:
+            upload.prepared?.capturedAt ?? parseCapturedAt(formData.get("capturedAt")),
         });
         await db
           .update(catchLogs)
@@ -361,7 +362,11 @@ export async function updateCatch(
             description: description.text,
             latitude: location.latitude,
             longitude: location.longitude,
-            capturedAt: upload.prepared?.capturedAt ?? existing.catch.capturedAt,
+            capturedAt: upload.prepared
+              ? (upload.prepared.capturedAt ??
+                parseCapturedAt(formData.get("capturedAt")) ??
+                existing.catch.capturedAt)
+              : existing.catch.capturedAt,
             updatedAt: new Date(),
           })
           .where(

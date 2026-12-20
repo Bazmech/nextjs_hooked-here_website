@@ -8,7 +8,8 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { addCatch, updateCatch } from "@/app/log/actions";
 import { fillCaption, type CaptionResult } from "@/lib/caption";
 import { usableLatLng } from "@/lib/coords";
-import { MAX_UPLOAD_BYTES } from "@/lib/limits";
+import { MAX_DIRECT_UPLOAD_BYTES, MAX_UPLOAD_BYTES } from "@/lib/limits";
+import { assignInputFile, shrinkPhotograph } from "@/lib/shrink-photograph";
 import { initialActionState, type ActionState } from "@/lib/types";
 
 const SwimMap = dynamic(() => import("@/components/swim-map"), {
@@ -115,6 +116,10 @@ function CatchFields({
   const [description, setDescription] = useState(initialDescription);
   const [localError, setLocalError] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [capturedAt, setCapturedAt] = useState("");
+  const [preparing, setPreparing] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const pickId = useRef(0);
   const titleTouched = useRef(initialTitle.trim().length > 0);
   const descriptionTouched = useRef(initialDescription.trim().length > 0);
   const suggestion = useRef({ title: "", description: "" });
@@ -220,6 +225,10 @@ function CatchFields({
       setCaptionStep(CAPTION_STEPS.length - 1);
       const payload = (await response.json()) as CaptionResult;
       if (controller.signal.aborted) return;
+      if (response.status === 413) {
+        setCaptionNote("That photograph was too large to analyse. Try a smaller file.");
+        return;
+      }
       if (!response.ok && response.status !== 400) {
         setCaptionNote("Couldn't suggest a title from this photograph.");
         return;
@@ -268,14 +277,17 @@ function CatchFields({
   }
 
   async function onFile(file: File | null) {
+    const currentPick = ++pickId.current;
     onPickFile();
     setLocalError("");
     setGpsNote("");
+    setCapturedAt("");
     captionAbort.current?.abort();
     captionAbort.current = null;
     setCaptioning(false);
     setCaptionNote("");
     setSelectedFile(null);
+    setPreparing(false);
     if (preview) URL.revokeObjectURL(preview);
     if (!file) {
       setPreview(null);
@@ -286,10 +298,24 @@ function CatchFields({
       setLocalError("Photographs need to be 15 MB or smaller.");
       return;
     }
-    setSelectedFile(file);
     setPreview(URL.createObjectURL(file));
+    setPreparing(true);
     try {
-      const gps = await exifr.gps(file);
+      const [gps, exif, uploadFile] = await Promise.all([
+        exifr.gps(file).catch(() => null),
+        exifr.parse(file, { pick: ["DateTimeOriginal", "CreateDate"] }).catch(() => null),
+        shrinkPhotograph(file),
+      ]);
+      if (currentPick !== pickId.current) return;
+      const taken = exif?.DateTimeOriginal ?? exif?.CreateDate ?? null;
+      if (taken instanceof Date && !Number.isNaN(taken.getTime())) {
+        setCapturedAt(taken.toISOString());
+      } else if (typeof taken === "string" && taken.trim()) {
+        const parsed = new Date(taken);
+        if (!Number.isNaN(parsed.getTime())) setCapturedAt(parsed.toISOString());
+      }
+      if (uploadFile !== file) assignInputFile(fileInput.current, uploadFile);
+      setSelectedFile(uploadFile);
       const gpsPin = usableLatLng(gps?.latitude, gps?.longitude);
       if (gpsPin) {
         placePin(gpsPin, "on");
@@ -297,7 +323,18 @@ function CatchFields({
         return;
       }
     } catch {
-      // The server reads the same metadata again, including formats the browser cannot.
+      if (currentPick !== pickId.current) return;
+      setSelectedFile(null);
+      setPreview((current) => {
+        if (current) URL.revokeObjectURL(current);
+        return null;
+      });
+      setLocalError(
+        "This photograph could not be prepared for upload. Save it as a JPEG and try again.",
+      );
+      return;
+    } finally {
+      if (currentPick === pickId.current) setPreparing(false);
     }
     if (coords) {
       setPinMode("on");
@@ -309,7 +346,16 @@ function CatchFields({
   }
 
   return (
-    <form action={formAction} className="form-grid">
+    <form
+      action={formAction}
+      className="form-grid"
+      onSubmit={(event) => {
+        const chosen = fileInput.current?.files?.[0];
+        if (preparing || localError || (chosen && chosen.size > MAX_DIRECT_UPLOAD_BYTES)) {
+          event.preventDefault();
+        }
+      }}
+    >
       {currentImageUrl ? (
         <span className="file-preview photo-frame">
           <Image src={currentImageUrl} alt="" fill unoptimized sizes="280px" />
@@ -321,6 +367,7 @@ function CatchFields({
           <span className="muted">· {MAX_UPLOAD_BYTES / (1024 * 1024)} MB</span>
         </span>
         <input
+          ref={fileInput}
           className="file-input"
           name="image"
           type="file"
@@ -424,6 +471,7 @@ function CatchFields({
         </label>
       </div>
       <input type="hidden" name="pin" value={pinMode} />
+      <input type="hidden" name="capturedAt" value={capturedAt} />
       <div className="row-actions">
         <button
           type="button"
@@ -438,11 +486,12 @@ function CatchFields({
         <button
           className="btn btn-brass"
           type="submit"
-          disabled={pending || captioning || Boolean(localError)}
+          disabled={pending || captioning || preparing || Boolean(localError)}
         >
-          {pending ? "Saving…" : isEdit ? "Save photograph" : "Add photograph"}
+          {preparing ? "Preparing…" : pending ? "Saving…" : isEdit ? "Save photograph" : "Add photograph"}
         </button>
       </div>
+      {preparing ? <p className="gps-note">Preparing the photograph…</p> : null}
       {gpsNote ? <p className="gps-note">{gpsNote}</p> : null}
       {localError ? <p className="error-text" role="alert">{localError}</p> : null}
       {error ? <p className="error-text" role="alert">{error}</p> : null}

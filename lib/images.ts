@@ -21,7 +21,7 @@ export type PreparedImage = {
   capturedAt: Date | null;
 };
 
-function capturedAtFromExif(value: unknown) {
+export function parseCapturedAt(value: unknown) {
   if (value instanceof Date && !Number.isNaN(value.getTime())) return value;
   if (typeof value === "string") {
     const parsed = new Date(value);
@@ -89,7 +89,7 @@ export async function prepareCatchImage(input: Buffer): Promise<PreparedImage> {
     buffer = await sharp(buffer).webp({ quality }).toBuffer();
   }
 
-  const capturedAt = capturedAtFromExif(
+  const capturedAt = parseCapturedAt(
     exif?.DateTimeOriginal ?? exif?.CreateDate ?? null,
   );
 

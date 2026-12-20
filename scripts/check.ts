@@ -24,8 +24,8 @@ import {
 import { logDescription, safeWebsiteUrl, websiteHost } from "../lib/format.ts";
 import { cleanCaption, fillCaption } from "../lib/caption.ts";
 import { isFiniteLatLng, usableLatLng } from "../lib/coords.ts";
-import { captionPreview, prepareCatchImage } from "../lib/images.ts";
-import { MAX_EDGE } from "../lib/limits.ts";
+import { captionPreview, parseCapturedAt, prepareCatchImage } from "../lib/images.ts";
+import { MAX_DIRECT_UPLOAD_BYTES, MAX_EDGE, MAX_UPLOAD_BYTES } from "../lib/limits.ts";
 import {
   publicCatchLogTag,
   publicListingMembershipChanged,
@@ -128,6 +128,14 @@ const tinyCaption = await sharp(await captionPreview(tiny)).metadata();
 assert.equal(tinyCaption.width, 400);
 assert.equal(tinyCaption.height, 300);
 await assert.rejects(() => captionPreview(Buffer.from("not a photograph")));
+
+assert.ok(MAX_DIRECT_UPLOAD_BYTES < 4_500_000);
+assert.ok(MAX_DIRECT_UPLOAD_BYTES < MAX_UPLOAD_BYTES);
+const { needsShrink } = await import("../lib/shrink-photograph.ts");
+assert.equal(needsShrink({ size: MAX_DIRECT_UPLOAD_BYTES } as File), false);
+assert.equal(needsShrink({ size: MAX_DIRECT_UPLOAD_BYTES + 1 } as File), true);
+assert.equal(parseCapturedAt("2025-12-28T11:52:16.000Z")?.toISOString(), "2025-12-28T11:52:16.000Z");
+assert.equal(parseCapturedAt("not a date"), null);
 
 assert.deepEqual(cleanCaption({ title: '  "Mirror   carp"  ', description: "  Line one\nLine two  " }), {
   title: "Mirror carp",
