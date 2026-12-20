@@ -16,7 +16,7 @@ The schema is created on first use, so a fresh Neon preview branch gets the tabl
 
 Uploads over 15 MB are refused. Anything larger than 2048 pixels on the long edge is resized, converted to WebP, and compressed toward 1.5 MB. Location is read from the photograph before that metadata is stripped.
 
-Choosing a photograph can suggest a title and a description. The suggestion is filled into the form for editing and is stored only when the photograph is saved. It stays off until `AI_GATEWAY_API_KEY` is set.
+After a photograph is chosen, Analyse the photograph can suggest a title and a description. The suggestion is filled into the form for editing and is stored only when the photograph is saved. It stays off until `AI_GATEWAY_API_KEY` is set.
 
 ## Services
 

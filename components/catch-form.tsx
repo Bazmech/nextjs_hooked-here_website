@@ -114,6 +114,7 @@ function CatchFields({
   const [title, setTitle] = useState(initialTitle);
   const [description, setDescription] = useState(initialDescription);
   const [localError, setLocalError] = useState("");
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const titleTouched = useRef(initialTitle.trim().length > 0);
   const descriptionTouched = useRef(initialDescription.trim().length > 0);
   const suggestion = useRef({ title: "", description: "" });
@@ -253,6 +254,19 @@ function CatchFields({
     }
   }
 
+  function startCaption() {
+    if (!captionEnabled || !selectedFile || captioning) return;
+    captionAbort.current?.abort();
+    const controller = new AbortController();
+    captionAbort.current = controller;
+    captionPhase.current = "wait";
+    setCaptionStep(0);
+    setCaptioning(true);
+    setCaptionNote("");
+    setLocalError("");
+    void requestCaption(selectedFile, controller);
+  }
+
   async function onFile(file: File | null) {
     onPickFile();
     setLocalError("");
@@ -261,6 +275,7 @@ function CatchFields({
     captionAbort.current = null;
     setCaptioning(false);
     setCaptionNote("");
+    setSelectedFile(null);
     if (preview) URL.revokeObjectURL(preview);
     if (!file) {
       setPreview(null);
@@ -271,15 +286,8 @@ function CatchFields({
       setLocalError("Photographs need to be 15 MB or smaller.");
       return;
     }
+    setSelectedFile(file);
     setPreview(URL.createObjectURL(file));
-    if (captionEnabled) {
-      const controller = new AbortController();
-      captionAbort.current = controller;
-      captionPhase.current = "wait";
-      setCaptionStep(0);
-      setCaptioning(true);
-      void requestCaption(file, controller);
-    }
     try {
       const gps = await exifr.gps(file);
       const gpsPin = usableLatLng(gps?.latitude, gps?.longitude);
@@ -327,6 +335,22 @@ function CatchFields({
         <img className="file-preview" src={preview} alt="" />
       ) : null}
       <div className="caption-fields">
+        {captionEnabled && selectedFile ? (
+          <div className="row-actions">
+            <button
+              type="button"
+              className="btn btn-quiet"
+              disabled={captioning || pending}
+              onClick={startCaption}
+            >
+              {captioning
+                ? "Analysing…"
+                : captionNote
+                  ? "Analyse again"
+                  : "Analyse the photograph"}
+            </button>
+          </div>
+        ) : null}
         {captioning || captionNote ? (
           <p className={captioning ? "gps-note caption-live" : "gps-note"} aria-live="polite">
             {captioning ? CAPTION_STEPS[captionStep] : captionNote}
